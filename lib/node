@@ -3,6 +3,9 @@
 # Load nvm function for the script
 # https://unix.stackexchange.com/questions/184508/nvm-command-not-available-in-bash-script
 init_nvm() {
+  # dakala - Install latest node after nvm has been installed with brew
+  nvm install default
+
   if $(brew list nvm > /dev/null); then
     source "$(brew --prefix nvm)/nvm.sh"
   fi
@@ -20,9 +23,6 @@ install_latest_node() {
 
     # https://github.com/nvm-sh/nvm#migrating-global-packages-while-installing
     # nvm install node --reinstall-packages-from=default --latest-npm
-    # dakala - Install latest node
-    nvm install default
-
     nvm install node --reinstall-packages-from=$(nvm current)
     nvm alias default node
 
