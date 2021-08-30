@@ -2,6 +2,9 @@
 
 set -e
 
+# dakala - Ask for the administrator password upfront
+sudo -v
+
 # Settings
 DOTFILES="${HOME}/.dotfiles"
 ZSH="$DOTFILES/oh-my-zsh"
