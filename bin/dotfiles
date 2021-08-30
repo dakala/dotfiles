@@ -85,16 +85,16 @@ else
   install_composer
 
   # Install Homebrew formulae
-  run_brew
+  # run_brew
 
   # initialize nvm
-  init_nvm
+  # init_nvm
 
   # Install latest node version
-  install_latest_node
+  # install_latest_node
 
   # Install common npm packages
-  install_npm_packages
+  # install_npm_packages
 
   # install pip packages
   install_termcolor
@@ -107,7 +107,7 @@ else
   seek_confirmation "Warning: This step may modify your macOS system defaults."
 
   if is_confirmed; then
-    bash ./bin/macosdefaults
+    sudo bash ./bin/macosdefaults
     e_success "macOS settings updated! You may need to restart."
   else
     printf "Skipped macOS settings update.\n"
