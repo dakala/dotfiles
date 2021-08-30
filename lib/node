@@ -5,6 +5,9 @@
 init_nvm() {
   if $(brew list nvm > /dev/null); then
     source "$(brew --prefix nvm)/nvm.sh"
+
+    # dakala - Install latest node
+    nvm install
   fi
 }
 
