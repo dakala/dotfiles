@@ -121,6 +121,7 @@ run_brew_cask() {
 
     local -a desired_apps=(
       'amazon-music'
+      'amazon-photos'
       'android-platform-tools'
       'android-sdk'
       'android-studio'
