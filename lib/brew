@@ -115,7 +115,7 @@ run_brew() {
     for index in ${desired_formulae[@]}
     do
       if ! formula_exists $index; then
-        '$index
+        brew install $index
       fi
     done
 
@@ -174,7 +174,7 @@ run_brew_cask() {
     for app in ${desired_apps[@]}
     do
       if ! cask_exists $app; then
-        '--cask $app
+        brew install --cask $app
       fi
     done
   else
