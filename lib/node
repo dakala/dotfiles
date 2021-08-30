@@ -19,11 +19,12 @@ install_latest_node() {
     e_header "Installing latest Node.js version..."
 
     # https://github.com/nvm-sh/nvm#migrating-global-packages-while-installing
-    nvm install node --reinstall-packages-from=default --latest-npm
-    nvm alias default node
-
+    # nvm install node --reinstall-packages-from=default --latest-npm
     # dakala - Install latest node
     nvm install default
+
+    nvm install node --reinstall-packages-from=$(nvm current)
+    nvm alias default node
 
     [[ $? ]] && e_success "Done"
   else
