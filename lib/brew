@@ -48,6 +48,12 @@ run_brew() {
     brew upgrade
     [[ $? ]] && e_success "Done"
 
+
+    # dakala - tap
+    brew tap bramstein/webfonttools
+    brew tap mongodb/brew
+    brew tap shivammathur/php
+
     # update or install desired formulae
     e_header "Checking status of desired Homebrew formulae..."
 
@@ -83,22 +89,33 @@ run_brew() {
         'rlwrap'
         'rsync'
         'screen'
+        'shivammathur/php/php@5.6'
+        'shivammathur/php/php@7.0'
+        'shivammathur/php/php@7.1'
+        'shivammathur/php/php@7.2'
+        'shivammathur/php/php@7.3'
+        'shivammathur/php/php@7.4'
+        'shivammathur/php/php@8.0' 
         'speedtest_cli'
         'ssh-copy-id'
         'starship'
+        'sfnt2woff'
+        'sfnt2woff-zopfli'
         'tree'
         'vbindiff'
         'vim'
         'watchman'
         'wget'
+        'woff2'
         'yarn'
         'zopfli'
     )
 
+
     for index in ${desired_formulae[@]}
     do
       if ! formula_exists $index; then
-        brew install $index
+        '$index
       fi
     done
 
@@ -157,7 +174,7 @@ run_brew_cask() {
     for app in ${desired_apps[@]}
     do
       if ! cask_exists $app; then
-        brew install --cask $app
+        '--cask $app
       fi
     done
   else
