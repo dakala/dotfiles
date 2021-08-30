@@ -10,6 +10,6 @@ install_composer() {
   else
     curl -sS https://getcomposer.org/installer | php
     chmod 755 $DOTFILES/composer.phar
-    mv $DOTFILES/composer.phar $BREW_PREFIX/composer
+    sudo mv $DOTFILES/composer.phar $BREW_PREFIX/composer
   fi
 }
