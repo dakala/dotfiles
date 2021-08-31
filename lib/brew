@@ -151,7 +151,6 @@ run_brew_cask() {
       'go-agent'
       'go-server'
       'google-chrome'
-      'google-cloud-sdk'
       'google-drive'
       'iterm2'
       'notion'
