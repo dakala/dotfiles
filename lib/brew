@@ -159,7 +159,6 @@ run_brew_cask() {
       'robo-3t'
       'skitch'
       'slack'
-      'sourcetree'
       'tableplus'
       'the-unarchiver'
       'visual-paradigm-ce'
