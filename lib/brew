@@ -144,7 +144,6 @@ run_brew_cask() {
       'android-studio'
       'appcleaner'
       'araxis-merge'
-      'balsamiq-mockups'
       'docker'
       'firefox'
       'gitkraken'
