@@ -82,6 +82,7 @@ run_brew() {
         'nvm'
         'openssl'
         'p7zip'
+        'pv'
         'python'
         'rbenv'
         'rename'
