@@ -16,5 +16,5 @@ run_brew
 # Install applications through Homebrew Cask
 run_brew_cask
     
-printf "Updating packages...\n"
+printf "Installed all brew packages...\n"
 
