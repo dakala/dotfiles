@@ -138,7 +138,6 @@ run_brew_cask() {
     e_header "Checking status of desired Homebrew casks..."
 
     local -a desired_apps=(
-      'amazon-music'
       'amazon-photos'
       'android-platform-tools'
       'android-sdk'
