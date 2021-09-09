@@ -110,6 +110,7 @@ run_brew() {
         'woff2'
         'yarn'
         'zopfli'
+        'zsh-syntax-highlighting'
     )
 
 
