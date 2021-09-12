@@ -158,6 +158,7 @@ run_brew_cask() {
       'postman'
       'recordit'
       'robo-3t'
+      'sequel-ace'
       'skitch'
       'slack'
       'tableplus'
