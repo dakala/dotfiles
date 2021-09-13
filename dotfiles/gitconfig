@@ -1,96 +1,303 @@
 [alias]
-  # https://git.wiki.kernel.org/articles/a/l/i/Aliases.html
-
-  # helpers
-  s = status
-  stauts = status
-
-  # Remove all deleted files
-  rmd = rm $(git ls-files --deleted)
-  # Remove all cached files (you'll need to re-add everything and commit, but this will rid the repo of files that shouldn't be there)
-  rmc = rm -r --cached .
-
-  # `git remote prune origin`: remove remote-tracking branches that were deleted from the remote repo
-  # `git gc`: cleanup unnecessary files and optimize the local repository
-  # `git clean -df`: remove untracked files and directories from the working tree
-  # `git stash clear`: remove all stashed states
-  trim = !git remote prune origin && git gc
-  cleanup = !git clean -df && git stash clear
-
-  # Add untracked, remove deleted, and show status
-  adda = !git add -A && git status
-
-  # Fetch a repository ($1) and checkout its ref ($2) HEAD
-  # Use: `git browse https://github.com/necolas/dotfiles <commit-ish>`
-  browse = !bash -c 'git fetch $1 ${2:-HEAD} && git checkout FETCH_HEAD' -
-
-  # Diff what is staged for the next commit
-  diffc = diff --cached
-  # Diff overview
-  diffst = diff --stat
-
-  # Custom graph log (append any tree-ish)
-  graph = log --pretty=nice --date-order --graph
-  # Custom graph log for all branches
-  grapha = log --pretty=nice --date-order --graph --all
-
-  # Custom pretty log
-  logp = log --pretty=nice --date-order
-  l = log --graph --pretty='format:%C(yellow)%h %Creset- %s %C(cyan)<%an>%C(magenta)%d'
-  hist = log --graph --pretty='format:%C(yellow)%h %Creset- %s %C(cyan)<%an>%C(magenta)%d'
-
-  # Diffstat log
-  logst = log --stat
-  # Short format diffstat log
-  logsf = log --stat --format=oneline --abbrev-commit
-
-  # Fetch and checkout a GitHub Pull Request from a remote (defaults to `origin`)
-  # Use: `git gh-pr 123` or `git gh-pr 123 upstream`
-  gh-pr = !bash -c 'git fetch -fu ${2:-origin} refs/pull/$1/head:gh-pr/$1 && git checkout gh-pr/$1' -
-
-  # Find out who is currently active on the repository
-  # Displays committers in descending order of number of commits
-  who = shortlog --numbered --summary --email --no-merges --since="3 months"
-
-  # get origin && update && libraries
-  update = !git submodule foreach git pull --rebase && git fetch --all && git rebase -p origin/master
-
-  # rebase and merge recent commits
-  fixup = !git add -A && git commit --amend -C head && echo '\n\n' && git changed
-
-  # set upstream to master branch on local master
-  sm = branch --set-upstream-to=origin/master master
+    a = add --all
+    ai = add -i
+    #############
+    ap = apply
+    as = apply --stat
+    ac = apply --check
+    #############
+    ama = am --abort
+    amr = am --resolved
+    ams = am --skip
+    #############
+    b = branch
+    ba = branch -a
+    bd = branch -d
+    bdd = branch -D
+    br = branch -r
+    bc = rev-parse --abbrev-ref HEAD
+    bu = !git rev-parse --abbrev-ref --symbolic-full-name "@{u}"
+    bs = !git-branch-status
+    #############
+    c = commit
+    ca = commit -a
+    cm = commit -m
+    cam = commit -am
+    cem = commit --allow-empty -m
+    cd = commit --amend
+    cad = commit -a --amend
+    ced = commit --allow-empty --amend
+    #############
+    cl = clone
+    cld = clone --depth 1
+    clg = !sh -c 'git clone git://github.com/$1 $(basename $1)' -
+    clgp = !sh -c 'git clone git@github.com:$1 $(basename $1)' -
+    clgu = !sh -c 'git clone git@github.com:$(git config --get user.username)/$1 $1' -
+    #############
+    cp = cherry-pick
+    cpa = cherry-pick --abort
+    cpc = cherry-pick --continue
+    #############
+    d = diff
+    df = diff
+    dp = diff --patience
+    dc = diff --cached
+    dk = diff --check
+    dck = diff --cached --check
+      ds = diff --stat
+    dt = difftool
+    dct = difftool --cached
+    #############
+    f = fetch
+    fo = fetch origin
+    fu = fetch upstream
+    #############
+    fp = format-patch
+    #############
+    fk = fsck
+    #############
+    g = grep -p
+    #############
+    graph = log --pretty=nice --date-order --graph
+    grapha = log --pretty=nice --date-order --graph --all
+    #############
+    l = log --oneline
+    lg = log --oneline --graph --decorate
+    logp = log --pretty=nice --date-order
+    logp = log --graph --pretty='format:%C(yellow)%h %Creset- %s %C(cyan)<%an>%C(magenta)%d'
+    logst = log --stat
+    logsf = log --stat --format=oneline --abbrev-commit
+    #############
+    ls = ls-files
+    lsf = !git ls-files | grep -i
+    #############
+    m = merge
+    ma = merge --abort
+    mc = merge --continue
+    ms = merge --skip
+    #############
+    o = checkout
+    om = checkout master
+    ob = checkout -b
+    opr = !sh -c 'git fo pull/$1/head:pr-$1 && git o pr-$1'
+    #############
+    pr = prune -v
+    #############
+    ps = push
+    psf = push -f
+    psu = push -u
+    pst = push --tags
+    #############
+    pso = push origin
+    psao = push --all origin
+    psfo = push -f origin
+    psuo = push -u origin
+    #############
+    psom = push origin master
+    psaom = push --all origin master
+    psfom = push -f origin master
+    psuom = push -u origin master
+    psoc = !git push origin $(git bc)
+    psaoc = !git push --all origin $(git bc)
+    psfoc = !git push -f origin $(git bc)
+    psuoc = !git push -u origin $(git bc)
+    psdc = !git push origin :$(git bc)
+    #############
+    pl = pull
+    pb = pull --rebase
+    #############
+    plo = pull origin
+    pbo = pull --rebase origin
+    plom = pull origin master
+    ploc = !git pull origin $(git bc)
+    pbom = pull --rebase origin master
+    pboc = !git pull --rebase origin $(git bc)
+    #############
+    plu = pull upstream
+    plum = pull upstream master
+    pluc = !git pull upstream $(git bc)
+    pbum = pull --rebase upstream master
+    pbuc = !git pull --rebase upstream $(git bc)
+    #############
+    rb = rebase
+    rba = rebase --abort
+    rbc = rebase --continue
+    rbi = rebase --interactive
+    rbs = rebase --skip
+    #############
+    re = reset
+    rh = reset HEAD
+    reh = reset --hard
+    rem = reset --mixed
+    res = reset --soft
+    rehh = reset --hard HEAD
+    remh = reset --mixed HEAD
+    resh = reset --soft HEAD
+    rehom = reset --hard origin/master
+    #############
+    r = remote
+    ra = remote add
+    rr = remote rm
+    rv = remote -v
+    rn = remote rename
+    rp = remote prune
+    rs = remote show
+    rao = remote add origin
+    rau = remote add upstream
+    rro = remote remove origin
+    rru = remote remove upstream
+    rso = remote show origin
+    rsu = remote show upstream
+    rpo = remote prune origin
+    rpu = remote prune upstream
+    #############
+    rmf = rm -f
+    rmrf = rm -r -f
+    #############
+    s = status
+    sb = status -s -b
+    st = status
+    stauts = status
+    std = "status ."
+    #############
+    sa = stash apply
+    sc = stash clear
+    sd = stash drop
+    sl = stash list
+    sp = stash pop
+    ss = stash save
+    ssk = stash save -k
+    sw = stash show
+    stl = !git stash list | wc -l 2>/dev/null | grep -oEi '[0-9][0-9]*'
+    #############
+    t = tag
+    td = tag -d
+    #############
+    w = show
+    wp = show -p
+    wr = show -p --no-color
+    #############
+    svnr = svn rebase
+    svnd = svn dcommit
+    svnl = svn log --oneline --show-commit
+    #############
+    subadd = !sh -c 'git submodule add git://github.com/$1 $2/$(basename $1)' -
+    subrm = !sh -c 'git submodule deinit -f -- $1 && rm -rf .git/modules/$1 && git rm -f $1' -
+    subup = submodule update --init --recursive
+    subpull = !git submodule foreach git pull --tags origin master
+    #############
+    assume = update-index --assume-unchanged
+    unassume = update-index --no-assume-unchanged
+    assumed = !git ls -v | grep ^h | cut -c 3-
+    unassumeall = !git assumed | xargs git unassume
+    assumeall = !git status -s | awk {'print $2'} | xargs git assume
+    #############
+    bump = !sh -c 'git commit -am \"Version bump v$1\" && git psuoc && git release $1' -
+    release = !sh -c 'git tag v$1 && git pst' -
+    unrelease = !sh -c 'git tag -d v$1 && git pso :v$1' -
+    merged = !sh -c 'git o master && git plom && git bd $1 && git rpo' -
+    aliases = !git config -l | grep alias | cut -c 7-
+    snap = !git stash save 'snapshot: $(date)' && git stash apply 'stash@{0}'
+    bare = !sh -c 'git symbolic-ref HEAD refs/heads/$1 && git rm --cached -r . && git clean -xfd' -
+    whois = !sh -c 'git log -i -1 --author=\"$1\" --pretty=\"format:%an <%ae>\"' -
+    serve = daemon --reuseaddr --verbose --base-path=. --export-all ./.git
+    #############
+    behind = !git rev-list --left-only --count $(git bu)...HEAD
+    ahead = !git rev-list --right-only --count $(git bu)...HEAD
+    #############
+    ours = "!f() { git checkout --ours $@ && git add $@; }; f"
+    theirs = "!f() { git checkout --theirs $@ && git add $@; }; f"
+    subrepo = !sh -c 'git filter-branch --prune-empty --subdirectory-filter $1 master' -
+    human = name-rev --name-only --refs=refs/heads/*
+    #############
+    # https://git.wiki.kernel.org/articles/a/l/i/Aliases.html
+    # Find out who is currently active on the repository
+    # Displays committers in descending order of number of commits
+    who = shortlog --numbered --summary --email --no-merges --since="3 months"
+    # Remove all deleted files
+    rmd = rm $(git ls-files --deleted)
+    # Remove all cached files (you'll need to re-add everything and commit, but this will rid the repo of files that shouldn't be there)
+    rmc = rm -r --cached .
+    # `git remote prune origin`: remove remote-tracking branches that were deleted from the remote repo
+    # `git gc`: cleanup unnecessary files and optimize the local repository
+    # `git clean -df`: remove untracked files and directories from the working tree
+    # `git stash clear`: remove all stashed states
+    trim = !git remote prune origin && git gc
+    cleanup = !git clean -df && git stash clear
 
 [color]
-  # color opts: normal, black, red, green, yellow, blue, magenta, cyan, or white
-  ui = auto
-  interactive = auto
+    # color opts: normal, black, red, green, yellow, blue, magenta, cyan, or white
+    ui = auto
+    interactive = auto
+
+[color "branch"]
+    current = yellow bold
+    local = green bold
+    remote = cyan bold
+
+[color "diff"]
+    meta = yellow bold
+    frag = magenta bold
+    old = red bold
+    new = green bold
+    whitespace = red reverse
+
+[color "status"]
+    added = green bold
+    changed = yellow bold
+    untracked = red bold
+    updated = magenta bold
+    header = cyan bold
 
 [core]
-  # Use custom `.gitignore` and `.gitattributes`
-  excludesfile = ~/.gitignore
-  attributesfile = ~/.gitattributes
+    # Use custom `.gitignore` and `.gitattributes`
+    excludesfile = ~/.gitignore
+    attributesfile = ~/.gitattributes
+    safecrlf = false
+    repositoryformatversion = 0
+    filemode = false
+    editor = vim
+    pager = delta
 
 [credential]
-  helper = osxkeychain
+    helper = osxkeychain
+
+[delta]
+    features = line-numbers decorations
+    line-numbers = true
+[delta "decorations"]
+    minus-style = red bold normal
+    plus-style = green bold normal
+    minus-emph-style = white bold red
+    minus-non-emph-style = red bold normal
+    plus-emph-style = white bold green
+    plus-non-emph-style = green bold normal
+    file-style = yellow bold none
+    file-decoration-style = yellow box
+    hunk-header-style = magenta bold
+    hunk-header-decoration-style = magenta box
+    minus-empty-line-marker-style = normal normal
+    plus-empty-line-marker-style = normal normal
+    line-numbers-right-format = "{np:^4}│ "
 
 [diff]
-  tool = mvimdiff
+    tool = mvimdiff
 
 [difftool]
-  prompt = false
+    prompt = false
 
 [merge]
-  tool = diffmerge
+    tool = diffmerge
+    conflictstyle = diff3
 
 [pull]
-  ff = true
+    ff = true
 
 [pretty]
-  # tut: http://gitimmersion.com/lab_10.html
-  # ref: http://linux.die.net/man/1/git-log
-  # Result: <short-sha> <commit-message> (<pointer-names>) -- <commit-author-name>; <relative-time>
-  nice = "%C(yellow)%h%C(reset) %C(white)%s%C(cyan)%d%C(reset) -- %an; %ar"
+    # tut: http://gitimmersion.com/lab_10.html
+    # ref: http://linux.die.net/man/1/git-log
+    # Result: <short-sha> <commit-message> (<pointer-names>) -- <commit-author-name>; <relative-time>
+    nice = "%C(yellow)%h%C(reset) %C(white)%s%C(cyan)%d%C(reset) -- %an; %ar"
 
 [push]
-  default = simple
+    default = simple

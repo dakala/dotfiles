@@ -11,7 +11,7 @@ ZSH="$DOTFILES/oh-my-zsh"
 ZSH_CUSTOM="${DOTFILES}/oh-my-zsh-custom"
 
 # Overridable settings
-DOTFILES_REPO=${DOTFILES_REPO:-codfish/dotfiles}
+DOTFILES_REPO=${DOTFILES_REPO:-dakala/dotfiles}
 DOTFILES_TARBALL_PATH="https://github.com/${DOTFILES_REPO}/tarball/master"
 
 # If missing, download and extract the dotfiles repository

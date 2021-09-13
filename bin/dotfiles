@@ -3,8 +3,8 @@
 sudo -v 
 
 DOTFILES="${HOME}/.dotfiles"
-DOTFILES_REPO=${DOTFILES_REPO:-codfish/dotfiles}
-DOTFILES_TARBALL_PATH="https://github.com/codfish/dotfiles/tarball/master"
+DOTFILES_REPO=${DOTFILES_REPO:-dakala/dotfiles}
+DOTFILES_TARBALL_PATH="https://github.com/dakala/dakala/tarball/master"
 ZSH="$HOME/.dotfiles/oh-my-zsh"
 BREW_PREFIX=$(brew --prefix)
 
@@ -87,17 +87,17 @@ else
   # Install Homebrew formulae
   run_brew
 
-  # initialize nvm
-  init_nvm
+  # initialize nvm - dakala
+  # init_nvm
 
-  # Install latest node version
-  install_latest_node
+  # Install latest node version - dakala
+  # install_latest_node
 
-  # Install common npm packages
-  install_npm_packages
+  # Install common npm packages - dakala
+  # install_npm_packages
 
-  # install pip packages
-  install_termcolor
+  # install pip packages - dakala
+  # install_termcolor
 fi
 
 # Ask before potentially overwriting macOS defaults

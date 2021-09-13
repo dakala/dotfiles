@@ -20,7 +20,7 @@ below can be opted-out of.
 - Installs selection of brew formulae & node packages
 - Runs `brew update`, `brew upgrade` and `brew cleanup`
 - Sets custom [macOS defaults](bin/macosdefaults)
-- Installs Applications via `brew cask`
+- Installs Applications via `brew install --cask`
 
 ## Installation
 
