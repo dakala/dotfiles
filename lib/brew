@@ -64,6 +64,7 @@ run_brew() {
         'coreutils' # GNU core utilities (those that come with macOS are outdated)
         'git-lfs'
         'git'
+        'git-delta'
         'gnupg'
         'go'
         'gpg1'
