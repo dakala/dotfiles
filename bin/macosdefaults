@@ -18,10 +18,10 @@ while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 ###############################################################################
 
 # Set computer name (as done via System Preferences → Sharing)
-sudo scutil --set ComputerName "maranatha"
-sudo scutil --set HostName "maranatha"
-sudo scutil --set LocalHostName "maranatha"
-sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string "maranatha"
+sudo scutil --set ComputerName "ptl"
+sudo scutil --set HostName "ptl"
+sudo scutil --set LocalHostName "ptl"
+sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string "ptl"
 
 # Disable the sound effects on boot
 sudo nvram SystemAudioVolume=" "
