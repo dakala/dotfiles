@@ -27,7 +27,7 @@ if [[ "$1" == "-h" || "$1" == "--help" ]]; then
 fi
 
 # Test for known flags
-for opt in $@
+for opt in "$@"
 do
   case $opt in
     --no-packages) no_packages=true ;;
@@ -96,8 +96,8 @@ else
   # Install latest node version
   install_latest_node
 
-  # Install common npm packages
-  install_npm_packages
+#  # Install common npm packages - dakala
+#  install_npm_packages
 
   # install pip packages
   install_termcolor
