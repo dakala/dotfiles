@@ -19,7 +19,7 @@ declare -a dirs_to_prepend=(
 )
 
 # Prepend directories to PATH
-for index in ${dirs_to_prepend[@]}
+for index in "${dirs_to_prepend[@]}"
 do
   if [ -d $index ]; then
     # If these directories exist, then prepend them to existing PATH
@@ -37,7 +37,7 @@ declare -a dirs_to_append=(
 )
 
 # Append directories to PATH
-for index in ${dirs_to_append[@]}
+for index in "${dirs_to_append[@]}"
 do
   if [ -d $index ]; then
     # If these bins exist, then append them to existing PATH

@@ -60,7 +60,7 @@ run_brew() {
     # ** array items can include options for package **
     local -a desired_formulae=(
         'ack'
-        'awscli'
+#        'awscli'
         'coreutils' # GNU core utilities (those that come with macOS are outdated)
         'git-lfs'
         'git'
