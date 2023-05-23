@@ -52,7 +52,7 @@ run_brew() {
     # dakala - tap
     brew tap bramstein/webfonttools
     brew tap mongodb/brew
-    brew tap shivammathur/php
+#    brew tap shivammathur/php
 
     # update or install desired formulae
     e_header "Checking status of desired Homebrew formulae..."
@@ -78,26 +78,23 @@ run_brew() {
         'lynx'
         'mariadb'
         'mkcert'
-        'mongodb/brew/mongodb-community'
+        'mongodb-community@4.4'
         'nss'
         'nvm'
         'openssl'
+        'php'
         'p7zip'
         'pv'
         'python'
+        'pyenv'
         'rbenv'
+        'rsync'
+        'tmux'
         'rename'
         'rhino'
         'rlwrap'
         'rsync'
         'screen'
-        'shivammathur/php/php@5.6'
-        'shivammathur/php/php@7.0'
-        'shivammathur/php/php@7.1'
-        'shivammathur/php/php@7.2'
-        'shivammathur/php/php@7.3'
-        'shivammathur/php/php@7.4'
-        'shivammathur/php/php@8.0' 
         'speedtest_cli'
         'ssh-copy-id'
         'starship'
@@ -114,8 +111,7 @@ run_brew() {
         'zsh-syntax-highlighting'
     )
 
-
-    for index in ${desired_formulae[@]}
+    for index in "${desired_formulae[@]}"
     do
       if ! formula_exists $index; then
         brew install $index
@@ -140,38 +136,33 @@ run_brew_cask() {
     e_header "Checking status of desired Homebrew casks..."
 
     local -a desired_apps=(
-      'amazon-photos'
+      'alfred'
       'android-platform-tools'
       'android-sdk'
       'android-studio'
       'appcleaner'
       'araxis-merge'
+      'dash'
       'docker'
       'firefox'
-      'gitkraken'
-      'go-agent'
-      'go-server'
+      'cloudapp'
       'google-chrome'
-      'google-drive'
       'iterm2'
-      'notion'
+      'microsoft-edge'
       'phpstorm'
       'postman'
       'recordit'
       'robo-3t'
-      'sequel-ace'
       'skitch'
       'slack'
       'tableplus'
-      'the-unarchiver'
       'visual-paradigm-ce'
       'visual-studio-code'
       'vlc'
       'whatsapp'
-      'zoom'
     )
 
-    for app in ${desired_apps[@]}
+    for app in "${desired_apps[@]}"
     do
       if ! cask_exists $app; then
         brew install --cask $app

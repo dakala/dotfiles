@@ -563,6 +563,7 @@ defaults write com.googlecode.iterm2 PromptOnQuit -bool false
 # # Time Machine                                                                #
 # ###############################################################################
 
+<<<<<<< HEAD
 # Prevent Time Machine from prompting to use new hard drives as backup volume
 defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
 
@@ -637,5 +638,12 @@ defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
 # 	"iCal"; do
 # 	sudo killall "${app}" &> /dev/null
 # done
+=======
+for app in "Activity Monitor" "Calendar" "Contacts" "cfprefsd" \
+  "Dashboard" "NotificationCenter" "Dock" "Finder" "Mail" "Safari" "SystemUIServer" \
+  "iTerm" "iTunes"; do
+  killall "${app}" > /dev/null 2>&1
+done
+>>>>>>> 3658c309516e72ec05c2254b4a6f3d5dbb4e53d3
 
 echo "Done. Note that some of these changes require a logout/restart to take effect."

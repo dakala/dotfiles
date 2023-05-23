@@ -1,5 +1,7 @@
 [alias]
     a = add --all
+    # Add untracked, remove deleted, and show status
+    adda = !git add -A && git status
     ai = add -i
     #############
     ap = apply
@@ -44,7 +46,7 @@
     dc = diff --cached
     dk = diff --check
     dck = diff --cached --check
-      ds = diff --stat
+    ds = diff --stat
     dt = difftool
     dct = difftool --cached
     #############
@@ -144,12 +146,18 @@
     rs = remote show
     rao = remote add origin
     rau = remote add upstream
+
     rro = remote remove origin
     rru = remote remove upstream
     rso = remote show origin
     rsu = remote show upstream
     rpo = remote prune origin
     rpu = remote prune upstream
+    #############
+    # Remove all deleted files
+    rmd = rm $(git ls-files --deleted)
+    # Remove all cached files (you'll need to re-add everything and commit, but this will rid the repo of files that shouldn't be there)
+    rmc = rm -r --cached .
     #############
     rmf = rm -f
     rmrf = rm -r -f
@@ -285,6 +293,9 @@
 
 [difftool]
     prompt = false
+
+[init]
+  defaultBranch = main
 
 [merge]
     tool = diffmerge

@@ -51,7 +51,7 @@ alias hidedeskicons="defaults write com.apple.finder CreateDesktop -bool false &
 
 # Kill all the tabs in Chrome to free up memory
 # [C] explained: http://www.commandlinefu.com/commands/view/402/exclude-grep-from-your-grepped-output-of-ps-alias-included-in-description
-alias chromekill="ps ux | grep '[C]hrome Helper --type=renderer' | grep -v extension-process | tr -s ' ' | cut -d ' ' -f2 | xargs kill"
+alias chromekill="ps ux | grep '[C]hrome Helper (Renderer) --type=renderer' | grep -v extension-process | tr -s ' ' | cut -d ' ' -f2 | xargs kill"
 
 # open chromes
 alias chrome="/Applications/Google\ Chrome.app/Contents/MacOS/Google\ Chrome"
@@ -78,7 +78,7 @@ alias localrc='vim ~/.zshrc.local; source ~/.zshrc'
 alias gits='git s'
 
 # git remove merged branches
-alias gremovemerged='git branch --merged | grep -v "\*" | grep -v master | grep -v dev | xargs -n 1 git branch -d'
+alias gremovemerged='git branch --merged | grep -v "\*" | grep -v main | grep -v dev | xargs -n 1 git branch -d'
 
 # docker things
 alias docker-compose='docker compose'
