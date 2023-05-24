@@ -61,6 +61,7 @@ run_brew() {
     local -a desired_formulae=(
         'ack'
 #        'awscli'
+        'azure-cli'
         'coreutils' # GNU core utilities (those that come with macOS are outdated)
         'git-lfs'
         'git'
