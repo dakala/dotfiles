@@ -142,6 +142,7 @@ run_brew_cask() {
       'android-studio'
       'appcleaner'
       'araxis-merge'
+      'bitwarden'
       'dash'
       'docker'
       'firefox'
