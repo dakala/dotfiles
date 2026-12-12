@@ -1,0 +1,7 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Same settings as the Ubuntu/WSL2 setup. Starship's default prompt uses
+# Nerd Font glyphs; the terminal font is FiraCode Nerd Font Mono
+# (cask: font-fira-code-nerd-font, set by iterm2/dotfiles-profile.json).
+command_timeout = 1000
+scan_timeout = 100

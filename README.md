@@ -1,6 +1,10 @@
 # Dotfiles
 
-> My macOS dotfiles for Zsh.
+> My macOS dotfiles for Zsh, for **Apple Silicon Macs only** (M1 and later).
+
+Forked from [codfish/dotfiles](https://github.com/codfish/dotfiles) and kept in sync with it.
+
+Homebrew is assumed to live in `/opt/homebrew`. The installer, `dotfiles` and `macosdefaults` stop with an error on Intel Macs, or in a Terminal running under Rosetta.
 
 ## Features
 
@@ -8,36 +12,73 @@
 below can be opted-out of.
 
 - Installs Oh My Zsh with custom [exports](oh-my-zsh-custom/02-exports.zsh), [aliases](oh-my-zsh-custom/03-aliases.zsh), and [paths](oh-my-zsh-custom/01-paths.zsh).
-- Loads a [selection of omz plugins](dotfiles/zshrc#L66) and [custom functions](functions).
+- Loads a [selection of omz plugins](dotfiles/zshrc), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) and [custom functions](functions).
+- Uses the [Starship](https://starship.rs/) prompt ([config](.config/starship.toml)) with FiraCode Nerd Font, set as iTerm2's default font via a [dynamic profile](iterm2/dotfiles-profile.json).
+- Installs AWS tools: the AWS CLI with the Session Manager plugin, CDK, SAM CLI, aws-vault and Granted (`assume <profile>`), plus the Oh My Zsh `aws` plugin.
 - Installs custom "dotfiles":
   - [`.curlrc`](dotfiles/curlrc)
   - [`.gemrc`](dotfiles/gemrc)
   - [`.gitattributes`](dotfiles/gitattributes)
   - [`.gitconfig`](dotfiles/gitconfig)
   - [`.gitignore`](dotfiles/gitignore)
+  - [`.ripgreprc`](dotfiles/ripgreprc)
   - [`.zshrc`](dotfiles/zshrc)
-- Installs Homebrew, nvm & latest version of node, composer & latest version of php
-- Installs selection of brew formulae & node packages
-- Runs `brew update`, `brew upgrade` and `brew cleanup`
-- Sets custom [macOS defaults](bin/macosdefaults)
-- Installs Applications via `brew install --cask`
+- Manages [Claude Code](#claude-code) config from [`claude/`](claude), plus a [`claude`](bin/claude) wrapper used by both the terminal and VS Code.
+- Installs Homebrew, [fnm](https://github.com/Schniz/fnm) and the latest LTS Node.js, PHP and Composer.
+- Installs a selection of [brew formulae](lib/brew).
+- Runs `brew update`, `brew upgrade` and `brew cleanup`.
+- Optionally applies custom [macOS defaults](bin/macosdefaults) with `--configure-macos`.
+- Optionally installs [applications](lib/brew) via `brew install --cask` with `--install-casks` (on by default in `install.sh`).
+- Ends with a report of what was installed, what failed and what was skipped, also saved to `~/Library/Logs/dotfiles-report.txt`.
 
 ## Installation
 
-The installation step requires the [XCode Command Line
-Tools](https://developer.apple.com/downloads) and may overwrite existing
-dotfiles in your HOME and `.vim` directories.
+On a new Mac, run this one command. It needs your password once, then runs unattended:
 
 ```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/codfish/dotfiles/main/install.sh)"
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/dakala/dotfiles/main/install.sh)"
 ```
 
-If you wish to fork this project and maintain your own dotfiles, fork it and
-run the following:
+The command:
+
+- installs the Xcode Command Line Tools and Homebrew
+- installs the formulae and apps
+- applies the [macOS defaults](bin/macosdefaults)
+- links the dotfiles and configures git, VS Code and iTerm2.
+
+It answers "yes" to its own confirmation prompts. The one thing it may ask is your git name and email.
+
+To skip the prompt, name the Mac, or add packages on top of the standard lists (see [Extra packages](#extra-packages)), set variables first:
 
 ```sh
-DOTFILES_REPO=yourhandle/dotfiles /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/yourhandle/dotfiles/main/install.sh)"
+GIT_AUTHOR_NAME="Your Name" GIT_AUTHOR_EMAIL="you@example.com" \
+COMPUTER_NAME=mymac EXTRA_BREW_CASKS="spotify zoom" \
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/dakala/dotfiles/main/install.sh)"
 ```
+
+Use `bash -c "$(curl ...)"` rather than `curl ... | bash`: with a pipe, the script can't read from your keyboard.
+
+The installer may overwrite existing dotfiles in `$HOME`.
+
+### What's automated, and what's left
+
+Set up for you:
+
+- **Git identity**: saved to `~/.gitconfig.local`, which `~/.gitconfig` includes. It comes from `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL`, or you're asked once.
+- **VS Code**: `claudeCode.claudeProcessWrapper` points at [`bin/claude`](bin/claude). The terminal font is set to FiraCode Nerd Font Mono unless you've already chosen one. The previous file is kept as `settings.json.bak`.
+- **iTerm2**: FiraCode Nerd Font Mono via a dynamic profile, made the default.
+- **Alfred**: ⌘Space is freed from Spotlight.
+- **Full Disk Access**: the right System Settings pane is opened for you, so it's one toggle.
+
+Some steps need you: logins, licences, and permissions that macOS won't let a script grant. The report at the end of every run lists, under **To do**, only those that are still outstanding on this Mac:
+
+| Step | Command |
+| :- | :- |
+| Full Disk Access for your terminal, so the Safari settings apply | toggle it in the pane that opens, then run `macosdefaults` |
+| GitHub login (also creates and uploads an SSH key) | `gh auth login --git-protocol ssh --web` |
+| Claude Code login | `claude` |
+| AWS profiles | `aws configure sso`, or `granted sso populate --sso-region <region> <start-url>` for every account at once |
+| Alfred Powerpack | open Alfred and enter your licence |
 
 ## Usage
 
@@ -49,164 +90,88 @@ dotfiles
 
 You should run the update when:
 
-- You make a change to `~/.dotfiles/git/gitconfig` (the only file that is
+- You make a change to `~/.dotfiles/dotfiles/gitconfig` (the only file that is
   copied rather than symlinked).
 - You want to pull changes from the remote repository.
-- You want to update Homebrew formulae and Node packages.
+- You want to update Homebrew formulae.
 
 Options:
 
-<table>
-    <tr>
-        <td><code>-h</code>, <code>--help</code></td>
-        <td>Help</td>
-    </tr>
-    <tr>
-        <td><code>-l</code>, <code>--list</code></td>
-        <td>List of additional applications to install</td>
-    </tr>
-    <tr>
-        <td><code>--no-packages</code></td>
-        <td>Skip package (brew/node/etc) updates</td>
-    </tr>
-    <tr>
-        <td><code>--no-sync</code></td>
-        <td>Skip pulling from the remote repository</td>
-    </tr>
-    <tr>
-        <td><code>--no-macos</code></td>
-        <td>Skip macOS settings update</td>
-    </tr>
-    <tr>
-        <td><code>--with-apps</code></td>
-        <td>Opt-in to install mac apps via brew cask (won't install/update if it's already present)</td>
-    </tr>
-</table>
+| Option | Effect |
+| :- | :- |
+| `-h`, `--help` | Help |
+| `--no-packages` | Skip package (brew/node/etc) updates |
+| `--no-sync` | Skip pulling from the remote repository |
+| `--configure-macos` | Apply the macOS settings in [`bin/macosdefaults`](bin/macosdefaults) |
+| `--install-casks` | Install mac apps via brew cask (skips any that are already present) |
+| `-y`, `--yes` | Answer "yes" to all confirmation prompts |
 
-## Oh My Zsh
+Each run ends with a report listing what was installed or updated, what failed and what was skipped. It's also saved to `~/Library/Logs/dotfiles-report.txt`. If anything failed, fix it and run `dotfiles --no-sync` again: anything already installed is skipped.
 
-These dotfiles essentially wrap [Oh My Zsh](https://ohmyz.sh/). When you install the dotfiles, Oh My Zsh will also get installed for you directly into the `~/.dotfiles` directory.
+### Extra packages
 
-- `$ZSH` will be `~/.dotfiles/oh-my-zsh`
-- `$ZSH_CUSTOM` will be `~/.dotfiles/oh-my-zsh-custom`
-- Opinionated set of plugins are loaded
-- Everything is configurable if you want to change things
+To install more formulae or apps on one machine without editing [`lib/brew`](lib/brew), list them (space- or comma-separated) in these variables. They're added to the standard lists, never replace them:
 
-### Oh My Zsh Plugins
+| Variable | Adds |
+| :- | :- |
+| `EXTRA_BREW_FORMULAE` | Homebrew formulae, e.g. `"k9s terraform"` |
+| `EXTRA_BREW_CASKS` | Homebrew casks, installed with `--install-casks`, e.g. `"spotify zoom"` |
 
-- aws
-- git
-- iterm2
-- history-substring-search
-- nvm
-- z
+Pass them for one run (`EXTRA_BREW_CASKS="spotify" dotfiles`) or export them in `~/.zshrc.before` to keep them for every run.
 
-## Homebrew formulae
-
-- GNU core utilities
-- [ack](http://betterthangrep.com/)
-- awscli
-- coreutils
-- deno
-- [git](http://git-scm.com/)
-- go
-- [heroku](https://devcenter.heroku.com/articles/heroku-cli)
-- [jq](https://stedolan.github.io/jq/)
-- MongoDB
-- MySQL
-- [nginx](https://www.nginx.com/)
-- [nvm](https://github.com/creationix/nvm)
-- [php](https://formulae.brew.sh/formula/php)
-- python
-- [rbenv](https://github.com/rbenv/rbenv) (and [ruby-build](https://github.com/rbenv/ruby-build))
-- [rsync](https://rsync.samba.org/) (latest version, rather than the out-dated macOS installation)
-- [tmux](https://github.com/tmux/tmux/wiki)
-- [wget](http://www.gnu.org/software/wget/)
-
-## Mac Applications Installed via Homebrew cask
-
-- Alfred 4
-- AppCleaner
-- Brave Browser
-- CloudApp
-- Docker Desktop
-- Express VPN
-- Google Chrome
-- Google Drive
-- iTerm2
-- Notion
-- Postman
-- Slack
-- Spotify
-- Visual Studio Code
-- zoom.us
-
-## Node packages
-
-- [vercel](https://vercel.com/)
-- [yo](http://yeoman.io/)
-- generator-codfish
-- renamer
-- npm-check
+Global npm packages are not installed by default. To opt in, uncomment `install_npm_packages` in [`bin/dotfiles`](bin/dotfiles) and edit the list in [`lib/node`](lib/node).
 
 ## Custom macOS defaults
 
-Custom macOS settings can be applied during the `dotfiles` process. You'll be prompted before this happens so you can say no.
-
-They can also be applied independently by running the following command:
+Apply them during `dotfiles` with `--configure-macos` (you'll be asked first), or on their own:
 
 ```sh
 macosdefaults
 ```
 
+Run it as your normal user: it calls `sudo` itself where needed. The computer name is left alone unless you set one: `COMPUTER_NAME=name macosdefaults`.
+
+## Staying in sync with upstream
+
+```sh
+git fetch upstream
+git merge upstream/main
+```
+
+## Claude Code
+
+Shared Claude Code config lives in [`claude/`](claude) and is layered with untracked, per-machine files:
+
+| File | Tracked | How it's used |
+| :- | :- | :- |
+| [`claude/settings.json`](claude/settings.json) | Yes | Base user settings (notification hooks) |
+| `~/.claude/settings.local.json` | No | Machine-specific overrides |
+| `~/.claude/settings.json` | No | **Generated** from the two above on every `claude` launch. Don't edit it directly |
+| [`claude/CLAUDE.md`](claude/CLAUDE.md) | Yes | Global instructions, symlinked to `~/.claude/CLAUDE.md` |
+| `~/.claude/CLAUDE.local.md` | No | Optional per-machine instructions, imported at the end of `CLAUDE.md` |
+| [`claude/bin/`](claude/bin) | Yes | Hook scripts, each symlinked into `~/.claude/bin/` |
+
+[`bin/claude`](bin/claude) runs [`bin/claude-settings`](bin/claude-settings) to regenerate `~/.claude/settings.json`, then starts the real CLI. Objects merge recursively, arrays are combined, and local values win. Changes Claude writes to `~/.claude/settings.json` (e.g. via `/permissions`) are backed up to `~/.claude/backups/` and overwritten, so move anything you want to keep into the base or local file. `model`, `effortLevel`, `enabledPlugins` and `extraKnownMarketplaces` are kept as Claude writes them.
+
 ## Local/private
 
-Any private and custom Bash commands and configuration should be placed in a
-`~/.zshrc.local` or `~/.zshrc.after` file. These files will not be under
-version control or committed to a public repository. If either or both exists,
-they will be sourced for inclusion in `.zshrc`.
+Any private and custom shell commands and configuration should be placed in a
+`~/.zshrc.before` or `~/.zshrc.after` file. These files are not under version
+control. If either exists, it's sourced by `.zshrc`.
 
-- `~/.zshrc.local`: Sourced **before** `oh-my-zsh.sh` is loaded, therefore allowing you to effect what happens when `oh-my-zsh.sh` runs, without changing any tracked files. Some examples would be the `ZSH_THEME` or specific Oh My Zsh plugin configurations.
-- `~/.zshrc.after`: Sourced **after**  `oh-my-zsh.sh` is loaded. You can override anything that was set by `oh-my-zsh.sh`.
+- `~/.zshrc.before`: sourced **before** `oh-my-zsh.sh` is loaded, e.g. for `ZSH_THEME` or plugin configuration.
+- `~/.zshrc.after`: sourced **after** `oh-my-zsh.sh` is loaded, to override anything it set.
 
-Here is an example `~/.zshrc.local`:
-
-```sh
-# PATH exports
-PATH=$PATH:~/.gem/ruby/1.8/bin
-export PATH
-
-# Git credentials
-# Not under version control to prevent people from
-# accidentally committing with your details
-GIT_AUTHOR_NAME="Chris O'Donnell"
-GIT_AUTHOR_EMAIL="chris@example.com"
-# Set the credentials (modifies ~/.gitconfig)
-git config --global user.name "Chris O'Donnell"
-git config --global user.email "dev@codfish.io"
-
-# Work Machine Aliases
-alias web="cd ~/Sites/company/web"
-
-ZSH_THEME="amuse"
-```
-
-Here is an example `~/.zshrc.after`:
+Example `~/.zshrc.before` (your git name and email go in `~/.gitconfig.local`, not here):
 
 ```sh
-# override something
-alias ll="ls -aGlFh"
+# Extra packages for this machine (see Extra packages)
+export EXTRA_BREW_FORMULAE="k9s"
+export EXTRA_BREW_CASKS="spotify zoom"
 ```
-
-**Note:** Because the `dotfiles/gitconfig` file is copied to `~/.gitconfig`, any private
-git configuration specified in `~/.zshrc.local` or `~/.zshrc.after` will not be committed to
-your dotfiles repository.
 
 ## Acknowledgements
 
-Inspiration and code was taken from many sources, including:
-
-- [@necolas](https://github.com/necolas) (Nicolas Gallagher)
-  [https://github.com/tejr/dotfiles] (https://github.com/necolas/dotfiles)
-- [@mathiasbynens](https://github.com/mathiasbynens) (Mathias Bynens)
-  [https://github.com/mathiasbynens/dotfiles](https://github.com/mathiasbynens/dotfiles)
+- [@codfish](https://github.com/codfish) (Chris O'Donnell), [codfish/dotfiles](https://github.com/codfish/dotfiles)
+- [@necolas](https://github.com/necolas) (Nicolas Gallagher), [necolas/dotfiles](https://github.com/necolas/dotfiles)
+- [@mathiasbynens](https://github.com/mathiasbynens) (Mathias Bynens), [mathiasbynens/dotfiles](https://github.com/mathiasbynens/dotfiles)

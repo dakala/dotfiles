@@ -1,0 +1,26 @@
+# setting for pyenv
+if type 'pyenv' &> /dev/null; then
+  export PYENV_ROOT="$HOME/.pyenv"
+  eval "$(pyenv init - zsh)"
+fi
+
+# pnpm
+export PNPM_HOME="$HOME/Library/pnpm"
+case ":$PATH:" in
+  *":$PNPM_HOME:"*) ;;
+  *) export PATH="$PNPM_HOME:$PATH" ;;
+esac
+
+# fnm
+if type 'fnm' &> /dev/null; then
+  eval "$(fnm env --use-on-cd --shell zsh)"
+fi
+
+# Starship prompt; skipped if ~/.zshrc.before picks an Oh My Zsh theme
+if type 'starship' &> /dev/null && [[ -z "$ZSH_THEME" ]]; then
+  eval "$(starship init zsh)"
+fi
+
+# completions
+autoload -U compinit && compinit
+zstyle ':completion:*' menu select

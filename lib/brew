@@ -12,168 +12,251 @@ formula_exists() {
   return 1
 }
 
-# Test whether a Homebrew cask app is already installed
-# $1 - formula name (may include options)
+# Test whether an app is already installed in /Applications or ~/Applications
+# $1 - cask name
+# $2 - app name
 cask_exists() {
   if $(brew list --cask $1 &>/dev/null); then
-    printf "%s already installed.\n" "$1"
+    printf "%s already installed.\n" "$2"
     return 0
   fi
 
-  e_warning "Missing formula: $1"
+  if [ -d "${HOME}/Applications/${2}.app" ]; then
+    printf "%s already installed.\n" "$2"
+    return 0
+  fi
+
+  if [ -d "/Applications/${2}.app" ]; then
+    printf "%s already installed.\n" "$2"
+    return 0
+  fi
+
+  e_warning "Missing app: $1"
   return 1
 }
 
 brew_tap() {
-  if brew tap | grep $1 &> /dev/null
-  then
+  if brew tap | grep -qx "$1"; then
     echo "already tapped - $1"
-    false
+    report_present "tap: $1"
   else
     e_header "Tapping $1"
-    brew tap $1
+    brew tap "$1"
+    report_status $? "tap: $1"
   fi
+}
+
+# Install a formula unless present, and record the result
+# $1 - formula name
+install_formula() {
+  if formula_exists "$1"; then
+    report_present "formula: $1"
+  else
+    brew install "$1"
+    report_status $? "formula: $1"
+  fi
+}
+
+# Install a cask unless present, and record the result
+# $1 - cask name
+# $2 - app name (defaults to the cask name)
+install_cask() {
+  local app_name="${2:-$1}"
+  if cask_exists "$1" "$app_name"; then
+    report_present "cask: $1"
+  else
+    brew install --cask "$1"
+    report_status $? "cask: $1"
+  fi
+}
+
+# Split a space- or comma-separated env var into words
+# $1 - value
+split_list() {
+  print -r -- ${=${1//,/ }}
 }
 
 run_brew() {
   # Check for Homebrew
-  if type 'brew' &> /dev/null; then
-    # Use the latest version of Homebrew
-    e_header "Updating Homebrew..."
-    brew update
-    [[ $? ]] && e_success "Done"
-
-    # Upgrade any already-installed formulae
-    e_header "Updating any existing Homebrew formulae..."
-    brew upgrade
-    [[ $? ]] && e_success "Done"
-
-
-    # dakala - tap
-    brew tap bramstein/webfonttools
-    brew tap mongodb/brew
-#    brew tap shivammathur/php
-
-    # update or install desired formulae
-    e_header "Checking status of desired Homebrew formulae..."
-
-    # ** array items can include options for package **
-    local -a desired_formulae=(
-        'ack'
-#        'awscli'
-        'azure-cli'
-        'coreutils' # GNU core utilities (those that come with macOS are outdated)
-        'git-lfs'
-        'git'
-        'git-delta'
-        'gnupg'
-        'go'
-        'gpg1'
-        'gradle'
-        'grep'
-        'gs'
-        'htop'
-        'httpd'
-        'jq'
-        'libiconv'
-        'lynx'
-        'mariadb'
-        'mkcert'
-        'mongodb-community@4.4'
-        'nss'
-        'nvm'
-        'openssl'
-        'php'
-        'p7zip'
-        'pv'
-        'python'
-        'pyenv'
-        'rbenv'
-        'rsync'
-        'tmux'
-        'rename'
-        'rhino'
-        'rlwrap'
-        'rsync'
-        'screen'
-        'speedtest_cli'
-        'ssh-copy-id'
-        'starship'
-        'sfnt2woff'
-        'sfnt2woff-zopfli'
-        'tree'
-        'vbindiff'
-        'vim'
-        'watchman'
-        'wget'
-        'woff2'
-        'yarn'
-        'zopfli'
-        'zsh-syntax-highlighting'
-    )
-
-    for index in "${desired_formulae[@]}"
-    do
-      if ! formula_exists $index; then
-        brew install $index
-      fi
-    done
-
-    # Cleanup brew
-    e_header "Cleaning brew..."
-    brew cleanup -s
-    [[ $? ]] && e_success "Done"
-  else
+  if ! type 'brew' &> /dev/null; then
     printf "\n"
     e_error "Error: Homebrew not found."
     printf "Aborting...\n"
     exit
   fi
+
+  # Use the latest version of Homebrew
+  e_header "Updating Homebrew..."
+  if brew update; then
+    e_success "Done"
+  else
+    report_failed "brew update"
+  fi
+
+  # Upgrade any already-installed formulae
+  e_header "Updating any existing Homebrew formulae..."
+  if brew upgrade; then
+    e_success "Done"
+  else
+    report_failed "brew upgrade (see output above)"
+  fi
+
+  # Third-party taps
+  brew_tap bramstein/webfonttools
+  brew_tap mongodb/brew
+  brew_tap teamookla/speedtest
+
+  # update or install desired formulae
+  e_header "Checking status of desired Homebrew formulae..."
+
+  # ** array items can include options for package **
+  local -a desired_formulae=(
+    'ack'
+    # AWS (review usage mid-2027)
+    'awscli' # AWS CLI v2
+    'aws-cdk' # infrastructure as code
+    'aws-sam-cli' # serverless apps
+    'aws-vault' # credentials in the macOS Keychain
+    'granted' # switch AWS accounts/roles: `assume <profile>`
+    'cheat' # used by $CHEAT_CONFIG_PATH / cheatsheets in this repo
+    'coreutils' # GNU core utilities (those that come with macOS are outdated)
+    'fnm' # Node version manager (replaces nvm)
+    'gh'
+    'ghostscript'
+    'git'
+    'git-delta'
+    'git-lfs'
+    'gnupg'
+    'go'
+    'gradle'
+    'grep'
+    'htop'
+    'httpd'
+    'jq'
+    'libiconv'
+    'lynx'
+    'mariadb'
+    'mkcert'
+    'mongodb/brew/mongodb-community'
+    'nss'
+    'openssl@3'
+    'php'
+    'pipx'
+    'pv'
+    'pyenv'
+    'python'
+    'rbenv'
+    'rename'
+    'rhino'
+    'ripgrep'
+    'rlwrap'
+    'rsync'
+    'screen'
+    'sevenzip' # replaces p7zip
+    'sfnt2woff'
+    'sfnt2woff-zopfli'
+    'starship'
+    'teamookla/speedtest/speedtest' # replaces deprecated speedtest-cli
+    'tmux'
+    'tree'
+    'vbindiff'
+    'vim'
+    'watchman'
+    'wget'
+    'woff2'
+    'yarn'
+    'zopfli'
+    'zsh-syntax-highlighting'
+  )
+
+  # Additional formulae for this machine, e.g. EXTRA_BREW_FORMULAE="k9s terraform"
+  if [[ -n "$EXTRA_BREW_FORMULAE" ]]; then
+    e_header "Adding extra formulae from EXTRA_BREW_FORMULAE: $EXTRA_BREW_FORMULAE"
+    desired_formulae+=( $(split_list "$EXTRA_BREW_FORMULAE") )
+  fi
+
+  for index in "${desired_formulae[@]}"
+  do
+    install_formula "$index"
+  done
+
+  # Casks that support command-line tools, so they're installed even without --install-casks
+  local -a cli_casks=(
+    'font-fira-code-nerd-font' # glyphs for the Starship prompt
+    'session-manager-plugin' # AWS CLI: `aws ssm start-session`
+  )
+
+  for index in "${cli_casks[@]}"
+  do
+    # A font copied in by hand (not via brew) counts as installed
+    if [[ "$index" == font-fira-code-nerd-font ]] && \
+       ls "$HOME"/Library/Fonts/FiraCode*NerdFont* /Library/Fonts/FiraCode*NerdFont* &> /dev/null; then
+      report_present "font: FiraCode Nerd Font (installed outside Homebrew)"
+      continue
+    fi
+    install_cask "$index"
+  done
+
+  # Cleanup brew
+  e_header "Cleaning brew..."
+  brew cleanup -s && e_success "Done"
 }
 
 run_brew_cask() {
-  if type 'brew' &> /dev/null; then
-    # update or install desired formulae
-    e_header "Checking status of desired Homebrew casks..."
-
-    local -a desired_apps=(
-      'alfred'
-      'android-platform-tools'
-      'android-sdk'
-      'android-studio'
-      'appcleaner'
-      'araxis-merge'
-      # 'bitwarden'
-      'dash'
-      'docker'
-      'firefox'
-      'cloudapp'
-      'google-chrome'
-      'iterm2'
-      'microsoft-edge'
-      'phpstorm'
-      'postman'
-      'recordit'
-      'robo-3t'
-      'skitch'
-      'slack'
-      'tableplus'
-      'visual-paradigm-ce'
-      'visual-studio-code'
-      'vlc'
-      'whatsapp'
-    )
-
-    for app in "${desired_apps[@]}"
-    do
-      if ! cask_exists $app; then
-        brew install --cask $app
-      fi
-    done
-  else
+  if ! type 'brew' &> /dev/null; then
     printf "\n"
     e_error "Error: Homebrew not found."
     printf "Aborting...\n"
     exit
   fi
+
+  # mapping of [<cask-name>]='<Applications-directory-name>'
+  declare -A desired_apps=(
+    [alfred]='Alfred 6'
+    [android-commandlinetools]='Android SDK command-line tools' # replaces android-sdk
+    [android-platform-tools]='Android platform tools'
+    [android-studio]='Android Studio'
+    [appcleaner]='AppCleaner'
+    [araxis-merge]='Araxis Merge'
+    [balsamiq-wireframes]='Balsamiq Wireframes'
+    [beyond-compare]='Beyond Compare'
+    [caffeine]='Caffeine'
+    [dash]='Dash'
+    [drawio]='draw.io'
+    [firefox]='Firefox'
+    [google-chrome]='Google Chrome'
+    [iterm2]='iTerm'
+    [microsoft-edge]='Microsoft Edge'
+    [nextpad++]='Nextpad++' # native macOS port of Notepad++
+    [phpstorm]='PhpStorm'
+    [postman]='Postman'
+    [shottr]='Shottr'
+    [slack]='Slack'
+    [studio-3t]='Studio 3T' # replaces robo-3t
+    [tableplus]='TablePlus'
+    [visual-paradigm-ce]='Visual Paradigm'
+    [visual-studio-code]='Visual Studio Code'
+    [vlc]='VLC'
+    [whatsapp]='WhatsApp'
+    [zight]='Zight' # CloudApp was renamed Zight
+  )
+
+  # Additional casks for this machine, e.g. EXTRA_BREW_CASKS="spotify zoom"
+  local extra
+  if [[ -n "$EXTRA_BREW_CASKS" ]]; then
+    e_header "Adding extra casks from EXTRA_BREW_CASKS: $EXTRA_BREW_CASKS"
+    for extra in $(split_list "$EXTRA_BREW_CASKS"); do
+      [[ -n "${desired_apps[$extra]}" ]] || desired_apps[$extra]="$extra"
+    done
+  fi
+
+  # check if app is installed, if not, install it
+  e_header "Installing missing macOS applications..."
+  local cask_name
+  for cask_name in "${(@ko)desired_apps}"; do
+    install_cask "$cask_name" "${desired_apps[$cask_name]}"
+  done
+
+  echo ""
+  e_success "Done installing macOS applications!"
 }

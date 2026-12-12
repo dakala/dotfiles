@@ -20,10 +20,15 @@ e_warning() {
   printf "$(tput setaf 136)! %s$(tput sgr0)\n" "$@"
 }
 
-# Ask for confirmation before proceeding
+# Ask for confirmation before proceeding (answers "y" itself when ASSUME_YES is set)
 seek_confirmation() {
   printf "\n"
   e_warning "$@"
+  if [[ -n "$ASSUME_YES" ]]; then
+    REPLY=y
+    printf "Continue? (y/n) y (--yes)\n"
+    return 0
+  fi
   read -q "REPLY?Continue? (y/n) "
   printf "\n"
 }
@@ -41,10 +46,18 @@ is_git_repo() {
   $(git rev-parse --is-inside-work-tree &> /dev/null)
 }
 
-# Check if we're on an M1 mac
-is_m1() {
-  if [[ `uname -m` == 'arm64' ]]; then
-    return 0
+# Check if we're on an Apple Silicon mac
+is_apple_silicon() {
+  [[ $(uname -m) == 'arm64' ]]
+}
+
+# These dotfiles only support Apple Silicon Macs (Homebrew lives in /opt/homebrew).
+HOMEBREW_PREFIX="${HOMEBREW_PREFIX:-/opt/homebrew}"
+
+# Abort unless running on macOS on Apple Silicon
+require_apple_silicon() {
+  if [[ "$(uname -s)" != "Darwin" ]] || ! is_apple_silicon; then
+    e_error "These dotfiles require macOS on Apple Silicon (arm64). Detected: $(uname -s) $(uname -m)."
+    exit 1
   fi
-  return 1
 }

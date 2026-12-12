@@ -1,21 +1,23 @@
 # Directories to be prepended to PATH
 declare -a dirs_to_prepend=(
-  # Homebrew bin paths on M1 macs
-  "/opt/homebrew/bin"
-  "/opt/homebrew/opt"
+  # Homebrew (Apple Silicon). Normally already on PATH via `brew shellenv` in .zshrc
+  "$HOMEBREW_PREFIX/bin"
+  "$HOMEBREW_PREFIX/sbin"
 
-  # Ensure that this bin always takes precedence over `/usr/bin`
-  "/usr/local/bin"
+  # postgres libpq (keg-only)
+  "$HOMEBREW_PREFIX/opt/libpq/bin"
 
-  # Mountain Lion comes with php-fpm pre-installed, to ensure you are using the
-  #   brew version you need to make sure /usr/local/sbin is before /usr/sbin
-  "/usr/local/sbin"
+  # Home bin
+  "$HOME/.local/bin"
 
-  # Use brew python instead of shipped version
-  "/usr/local/opt/python@3/libexec/bin"
+  # Ruby
+  "$HOMEBREW_PREFIX/opt/ruby/bin"
 
-  # postgres libpq
-  "/usr/local/opt/libpq/bin"
+  # ios
+  "$HOME/.fastlane/bin"
+
+  # Last so it ends up first: personal bin scripts win
+  "$HOME/.dotfiles/bin"
 )
 
 # Prepend directories to PATH
@@ -31,9 +33,13 @@ done
 declare -a dirs_to_append=(
   "/usr/bin"
   "$HOME/bin"
-  "$HOME/.dotfiles/bin"
-  "$(brew --prefix)/opt/coreutils/libexec/gnubin" # Add brew-installed GNU core utilities bin
+  "$HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin" # Add brew-installed GNU core utilities bin
   "$HOME/.composer/vendor/bin"
+  "/Applications/Docker.app/Contents/Resources/bin"
+
+  # android
+  "$HOME/Library/Android/sdk/emulator"
+  "$HOME/Library/Android/sdk/platform-tools"
 )
 
 # Append directories to PATH
@@ -45,8 +51,9 @@ do
   fi
 done
 
-fpath+=("$(brew --prefix)/share/zsh/site-functions")
+fpath+=("$HOMEBREW_PREFIX/share/zsh/site-functions")
 
 unset dirs_to_prepend dirs_to_append
 
 export PATH
+fpath=($ZSH_CUSTOM/completions $fpath)

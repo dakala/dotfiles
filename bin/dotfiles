@@ -1,24 +1,31 @@
 #!/usr/bin/env zsh
 
-sudo -v 
-
-DOTFILES="${HOME}/.dotfiles"
-
+export DOTFILES="${HOME}/.dotfiles"
 DOTFILES_REPO=${DOTFILES_REPO:-dakala/dotfiles}
-DOTFILES_TARBALL_PATH="https://github.com/dakala/dakala/tarball/main"
-
+DOTFILES_TARBALL_PATH="https://github.com/${DOTFILES_REPO}/tarball/main"
 ZSH="$HOME/.dotfiles/oh-my-zsh"
-BREW_PREFIX=$(brew --prefix)
+ZSH_CUSTOM="$HOME/.dotfiles/oh-my-zsh-custom"
 
 cd ${DOTFILES}
 
-source ./lib/help
-source ./lib/utils
 source ./lib/brew
+source ./lib/claude
+source ./lib/composer
+source ./lib/help
+source ./lib/list_apps
 source ./lib/node
 source ./lib/pip
-source ./lib/composer
-source ./lib/list_apps
+source ./lib/report
+source ./lib/setup
+source ./lib/starship
+source ./lib/utils
+source ./lib/zsh
+
+require_apple_silicon
+
+# Homebrew always lives in /opt/homebrew on Apple Silicon
+eval "$(/opt/homebrew/bin/brew shellenv)"
+BREW_PREFIX="$HOMEBREW_PREFIX"
 
 # Help text
 if [[ "$1" == "-h" || "$1" == "--help" ]]; then
@@ -32,20 +39,12 @@ do
   case $opt in
     --no-packages) no_packages=true ;;
     --no-sync) no_sync=true ;;
-    --no-macos) no_macos=true ;;
-    --with-apps) with_apps=true ;;
+    --configure-macos) configure_macos=true ;;
+    --install-casks) install_casks=true ;;
+    -y|--yes) ASSUME_YES=true ;;
     -*|--*) e_warning "Warning: invalid option $opt" ;;
   esac
 done
-
-# Conditionally sync with the remote repository
-if [[ $no_sync ]]; then
-  printf "Skipped dotfiles sync.\n"
-else
-  e_header "Syncing dotfiles..."
-  # Pull down the latest changes
-  git pull --rebase origin main
-fi
 
 link() {
   # Force create/replace the symlink.
@@ -54,7 +53,7 @@ link() {
 
 mirrorfiles() {
   # Copy `.gitconfig`.
-  # Any global git commands in `~/.zshrc.local` will be written to
+  # Any global git commands in `~/.zshrc.before` will be written to
   # `.gitconfig`. This prevents them being committed to the repository.
   rsync -avz --quiet ${DOTFILES}/dotfiles/gitconfig  ${HOME}/.gitconfig
 
@@ -65,60 +64,82 @@ mirrorfiles() {
   link "dotfiles/curlrc"          ".curlrc"
   link "dotfiles/gitattributes"   ".gitattributes"
   link "dotfiles/gitignore"       ".gitignore"
+  link "dotfiles/ripgreprc"       ".ripgreprc"
+
+  link_claude_config
 
   e_success "Dotfiles update complete!"
 }
 
-# Ask before potentially overwriting files
-seek_confirmation "Warning: This step may overwrite your existing dotfiles."
-
-if is_confirmed; then
-  mirrorfiles
+# Conditionally sync with the remote repository
+if [[ $no_sync ]]; then
+  printf "Skipped dotfiles sync.\n"
+  report_skipped "dotfiles sync (--no-sync)"
 else
-  printf "Aborting...\n"
+  # Ask before potentially overwriting files
+  seek_confirmation "Warning: This step may overwrite your existing dotfiles."
+
+  if is_confirmed; then
+    e_header "Syncing dotfiles..."
+    # Pull down the latest changes
+    git pull --rebase origin main
+    report_status $? "git pull (dotfiles repo)"
+    mirrorfiles
+    report_installed "dotfiles linked into \$HOME"
+  else
+    printf "Aborting...\n"
+    report_skipped "dotfiles sync (declined)"
+  fi
 fi
 
 # Install and update packages
 if [[ $no_packages ]]; then
   printf "Skipped package installations.\n"
+  report_skipped "packages (--no-packages)"
 else
   printf "Updating packages...\n"
 
-  # Install composer
-  install_composer
+  # Install & configure zsh plugins
+  install_zsh_plugins
 
   # Install Homebrew formulae
   run_brew
 
-  # Initialize nvm
-  init_nvm
+  # Install composer (needs Homebrew's php)
+  install_composer
 
-  # Install latest node version
+  # Install latest node version and global npm packages
+  ensure_fnm_env
   install_latest_node
+  # Global npm packages are not installed by default; uncomment to opt in.
+  # install_npm_packages
 
-#  # Install common npm packages - dakala
-#  install_npm_packages
+  # Install Claude CLI (native installer)
+  install_claude_cli
 
-  # install pip packages
-  install_termcolor
+  # Install Python CLI applications via pipx
+  install_pipx_packages
+
 fi
 
 # Ask before potentially overwriting macOS defaults
-if [[ $no_macos ]]; then
-  printf "Skipped macOS settings update.\n"
-else
+if [[ $configure_macos ]]; then
   seek_confirmation "Warning: This step may modify your macOS system defaults."
 
   if is_confirmed; then
-    sudo bash ./bin/macosdefaults
-    e_success "macOS settings updated! You may need to restart."
+    bash ./bin/macosdefaults
+    report_status $? "macOS defaults"
   else
     printf "Skipped macOS settings update.\n"
+    report_skipped "macOS defaults (declined)"
   fi
+else
+  printf "Skipped macOS settings update.\n"
+  report_skipped "macOS defaults (pass --configure-macos)"
 fi
 
 # Conditionally install macOS applications using brew cask
-if [[ $with_apps ]]; then
+if [[ $install_casks ]]; then
   # Ask before installing apps
   seek_confirmation "Warning: This step will attempt to install macOS GUI applications."
 
@@ -128,7 +149,27 @@ if [[ $with_apps ]]; then
     run_list_apps
   else
     printf "Skipped macOS app installations.\n"
+    report_skipped "macOS apps (declined)"
   fi
 else
   printf "Skipped macOS app installations.\n"
+  report_skipped "macOS apps (pass --install-casks)"
 fi
+
+# Configure apps and accounts (idempotent; runs every time)
+e_header "Configuring git, VS Code and iTerm2..."
+configure_git_identity
+configure_vscode
+configure_starship
+
+# Safari settings need Full Disk Access; open the right Settings pane so it's one click
+if [[ $configure_macos ]] && ! has_full_disk_access; then
+  open_full_disk_access_settings
+fi
+
+check_manual_steps
+print_report
+
+printf "\n"
+e_success "All done! Run this to refresh your shell:"
+printf "\n\t$(tput setaf 6)source ~/.zshrc$(tput sgr0)\n\n"

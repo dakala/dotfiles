@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
 
-sudo -v 
-
 install_composer() {
   e_header "Installing composer..."
 
@@ -9,9 +7,33 @@ install_composer() {
   if type 'composer' &> /dev/null; then
     printf "Composer already installed. Upgrading to latest version...\n"
     composer self-update
+    report_status $? "composer self-update"
   else
-    curl -sS https://getcomposer.org/installer | php
-    chmod 755 $DOTFILES/composer.phar
-    sudo mv $DOTFILES/composer.phar $BREW_PREFIX/bin/composer
+    if ! type 'php' &> /dev/null; then
+      e_error "php not found; skipping composer install."
+      report_failed "composer: php not found"
+      return 1
+    fi
+
+    # Official installation method from https://getcomposer.org/download/
+    # /opt/homebrew/bin is owned by the user on Apple Silicon, so no sudo needed.
+    local install_dir="${BREW_PREFIX}/bin"
+    local tmp_dir expected_sig actual_sig
+    tmp_dir="$(mktemp -d)"
+    expected_sig="$(curl -fsSL https://composer.github.io/installer.sig)"
+
+    curl -fsSLo "${tmp_dir}/composer-setup.php" https://getcomposer.org/installer
+    actual_sig="$(php -r "echo hash_file('sha384', '${tmp_dir}/composer-setup.php');")"
+
+    if [[ -z "${expected_sig}" || "${expected_sig}" != "${actual_sig}" ]]; then
+      e_error "Composer installer signature mismatch; skipping."
+      report_failed "composer: installer signature mismatch"
+      rm -rf "${tmp_dir}"
+      return 1
+    fi
+
+    php "${tmp_dir}/composer-setup.php" --quiet --install-dir="${install_dir}" --filename=composer
+    report_status $? "composer"
+    rm -rf "${tmp_dir}"
   fi
 }

@@ -28,7 +28,7 @@ alias mvim="open -a MacVim"
 
 # IP addresses
 alias ip="dig +short myip.opendns.com @resolver1.opendns.com"
-alias localip="ipconfig getifaddr en1"
+alias localip="ipconfig getifaddr en0" # Wi-Fi on a MacBook
 alias ips="ifconfig -a | grep -o 'inet6\? \(\([0-9]\+\.[0-9]\+\.[0-9]\+\.[0-9]\+\)\|[a-fA-F0-9:]\+\)' | sed -e 's/inet6* //'"
 
 # Copy my public key to the pasteboard
@@ -62,7 +62,7 @@ alias chromium="/Applications/Chromium.app/Contents/MacOS/Chromium"
 alias ogc='open -a Google\ Chrome --args --disable-extensions'
 
 # Get macOS Software Updates, and update installed Ruby gems, Homebrew, npm, and their installed packages
-alias update="sudo softwareupdate -i -a; brew update; brew upgrade --all; brew cleanup; npm update npm -g; npm update -g; sudo gem update"
+alias update="sudo softwareupdate -i -a; brew update; brew upgrade; brew cleanup; npm update npm -g; npm update -g; sudo gem update"
 
 # open dotfiles for edits
 alias editdot='cd ~/.dotfiles; code ~/.dotfiles'
@@ -72,13 +72,16 @@ alias codedotfiles='editdot'
 
 # edit your profile and reload it easily
 alias rc='vim ~/.zshrc; source ~/.zshrc'
-alias localrc='vim ~/.zshrc.local; source ~/.zshrc'
+alias localrc='vim ~/.zshrc.before; source ~/.zshrc'
 
 # typos
 alias gits='git s'
 
 # git remove merged branches
 alias gremovemerged='git branch --merged | grep -v "\*" | grep -v main | grep -v dev | xargs -n 1 git branch -d'
+
+# granted: `assume` must be sourced so it can set AWS_* in the current shell
+alias assume=". assume"
 
 # docker things
 alias docker-compose='docker compose'

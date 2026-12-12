@@ -1,0 +1,23 @@
+#!/usr/bin/env zsh
+
+ITERM2_PROFILE_GUID="dotfiles-firacode-nerd-font"
+
+# Point iTerm2 at FiraCode Nerd Font Mono so the Starship prompt's glyphs render.
+# Uses a dynamic profile (inherits everything else from your "Default" profile)
+# and makes it the default for new windows.
+configure_starship() {
+  e_header "Configuring Starship prompt font..."
+
+  if ! brew list --cask font-fira-code-nerd-font &> /dev/null; then
+    e_warning "FiraCode Nerd Font isn't installed; prompt icons will show as boxes."
+  fi
+
+  local profiles_dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+  if mkdir -p "$profiles_dir" && \
+     ln -fs "$DOTFILES/iterm2/dotfiles-profile.json" "$profiles_dir/dotfiles-profile.json" && \
+     defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$ITERM2_PROFILE_GUID"; then
+    report_installed "iTerm2 profile: FiraCode Nerd Font Mono (default for new windows)"
+  else
+    report_failed "iTerm2 profile: FiraCode Nerd Font Mono"
+  fi
+}
