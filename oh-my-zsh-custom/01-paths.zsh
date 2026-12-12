@@ -36,7 +36,6 @@ declare -a dirs_to_append=(
   "$HOMEBREW_PREFIX/opt/coreutils/libexec/gnubin" # Add brew-installed GNU core utilities bin
   "$HOME/.composer/vendor/bin"
   "$HOME/.orbstack/bin" # OrbStack docker CLI
-  "/Applications/Docker.app/Contents/Resources/bin"
 
   # android
   "$HOME/Library/Android/sdk/emulator"
