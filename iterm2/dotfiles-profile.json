@@ -1,0 +1,12 @@
+{
+  "Profiles": [
+    {
+      "Name": "Dotfiles",
+      "Guid": "dotfiles-firacode-nerd-font",
+      "Dynamic Profile Parent Name": "Default",
+      "Normal Font": "FiraCodeNFM-Reg 14",
+      "Non Ascii Font": "FiraCodeNFM-Reg 14",
+      "Use Non-ASCII Font": false
+    }
+  ]
+}

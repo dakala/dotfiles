@@ -3,20 +3,28 @@
 run_help() {
 
 cat <<EOT
-macOS dotfiles - Chris O'Donnell - http://codfish.io/
+macOS dotfiles for Apple Silicon - forked from codfish/dotfiles
 
 Usage: $(basename "$0") [options]
 
 Options:
-    -h, --help      Print this help text
-    --no-packages   Suppress package updates
-    --no-sync       Suppress pulling from the remote repository
-    --no-macos      Suppress applying custom macOS system preferences
-    --with-apps     Install optional macOS GUI Applications    
+    -h, --help         Print this help text
+    --no-packages      Skip package updates
+    --no-sync          Skip pulling from the remote repository
+    --install-casks    Install optional macOS GUI Applications
+    --configure-macos  Configure macOS system preferences
+    -y, --yes          Answer "yes" to all confirmation prompts
 
-Documentation can be found at https://github.com/codfish/dotfiles/
+Environment:
+    COMPUTER_NAME        Set the computer name (with --configure-macos)
+    EXTRA_BREW_FORMULAE  Extra formulae to install, e.g. "k9s terraform"
+    EXTRA_BREW_CASKS     Extra casks to install, e.g. "spotify zoom"
+    GIT_AUTHOR_NAME      Git name for ~/.gitconfig.local (asked if unset)
+    GIT_AUTHOR_EMAIL     Git email for ~/.gitconfig.local (asked if unset)
 
-Copyright (c) Chris O'Donnell
+Documentation can be found at https://github.com/dakala/dotfiles/
+
+Copyright (c) Chris O'Donnell, Deji Akala
 Licensed under the MIT license.
 EOT
 

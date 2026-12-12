@@ -1,20 +1,22 @@
 #!/usr/bin/env zsh
+# Install only the Homebrew formulae and apps from lib/brew.
 
-
-DOTFILES="${HOME}/dotfiles"
-BREW_PREFIX=$(brew --prefix)
+DOTFILES="${HOME}/.dotfiles"
 
 cd ${DOTFILES}
 
-# source ./lib/help
 source ./lib/utils
 source ./lib/brew
+source ./lib/report
+
+require_apple_silicon
+eval "$(/opt/homebrew/bin/brew shellenv)"
+BREW_PREFIX="$HOMEBREW_PREFIX"
 
 # Install Homebrew formulae
 run_brew
- 
+
 # Install applications through Homebrew Cask
 run_brew_cask
-    
-printf "Installed all brew packages...\n"
 
+print_report

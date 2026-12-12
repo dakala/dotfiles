@@ -312,3 +312,9 @@
 
 [push]
     default = simple
+
+# Machine-specific settings, including your name and email (user.name,
+# user.email). Untracked; created by `dotfiles` on first run. Keep it last so
+# it overrides anything above.
+[include]
+    path = ~/.gitconfig.local

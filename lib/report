@@ -1,0 +1,55 @@
+#!/usr/bin/env zsh
+
+# Collects the outcome of each install step and prints a summary at the end.
+#
+#   report_installed "formula: jq"     newly installed / configured this run
+#   report_present   "formula: git"    already there, nothing to do
+#   report_failed    "cask: foo"       install or step failed
+#   report_skipped   "macOS defaults"  skipped by flag or by answering "n"
+#   report_todo      "Log in to X"     manual step still needed
+#
+# The last summary is also saved to $DOTFILES_REPORT_FILE.
+
+typeset -ga REPORT_INSTALLED REPORT_PRESENT REPORT_FAILED REPORT_SKIPPED REPORT_TODO
+DOTFILES_REPORT_FILE="${DOTFILES_REPORT_FILE:-$HOME/Library/Logs/dotfiles-report.txt}"
+
+report_installed() { REPORT_INSTALLED+=("$1"); }
+report_present()   { REPORT_PRESENT+=("$1"); }
+report_failed()    { REPORT_FAILED+=("$1"); }
+report_skipped()   { REPORT_SKIPPED+=("$1"); }
+report_todo()      { REPORT_TODO+=("$1"); }
+
+# Record the result of the previous command: report_status <exit code> <label>
+report_status() {
+  if [[ $1 -eq 0 ]]; then
+    report_installed "$2"
+  else
+    report_failed "$2"
+  fi
+}
+
+_report_section() {
+  local colour=$1 title=$2
+  shift 2
+  (( $# )) || return 0
+  printf "\n$(tput setaf $colour)%s (%d)$(tput sgr0)\n" "$title" $#
+  printf "  %s\n" "$@"
+}
+
+print_report() {
+  {
+    printf "\n$(tput bold)Dotfiles report — %s$(tput sgr0)\n" "$(date '+%Y-%m-%d %H:%M')"
+    _report_section 64  "Installed / updated" "${REPORT_INSTALLED[@]}"
+    _report_section 1   "Failed" "${REPORT_FAILED[@]}"
+    _report_section 136 "Skipped" "${REPORT_SKIPPED[@]}"
+    _report_section 6   "To do (manual steps left)" "${REPORT_TODO[@]}"
+    printf "\n%d already present (not listed).\n" ${#REPORT_PRESENT}
+  } | tee >(mkdir -p "${DOTFILES_REPORT_FILE:h}"; sed $'s/\x1b\\[[0-9;]*m//g; s/\x1b(B//g' > "$DOTFILES_REPORT_FILE")
+
+  printf "Report saved to %s\n" "$DOTFILES_REPORT_FILE"
+
+  if (( ${#REPORT_FAILED} )); then
+    e_warning "Some steps failed. Scroll up for the errors, fix them, then run \`dotfiles --no-sync\` again."
+    return 1
+  fi
+}

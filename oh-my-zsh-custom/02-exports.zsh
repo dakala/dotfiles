@@ -34,12 +34,10 @@ export LSCOLORS=gxfxcxdxbxegedabagacad # Dark lscolor scheme
 # Link Homebrew casks in `/Applications` rather than `~/Applications`
 export HOMEBREW_CASK_OPTS="--appdir=/Applications"
 
-# For compilers to find libpq (postgres) you may need to set:
-export LDFLAGS="-L/usr/local/opt/libpq/lib"
-export CPPFLAGS="-I/usr/local/opt/libpq/include"
-
-# For pkg-config to find libpq (postgres) you may need to set:
-export PKG_CONFIG_PATH="/usr/local/opt/libpq/lib/pkgconfig"
+# For compilers and pkg-config to find keg-only libpq (postgres) and ruby
+export LDFLAGS="-L$HOMEBREW_PREFIX/opt/libpq/lib -L$HOMEBREW_PREFIX/opt/ruby/lib"
+export CPPFLAGS="-I$HOMEBREW_PREFIX/opt/libpq/include -I$HOMEBREW_PREFIX/opt/ruby/include"
+export PKG_CONFIG_PATH="$HOMEBREW_PREFIX/opt/libpq/lib/pkgconfig:$HOMEBREW_PREFIX/opt/ruby/lib/pkgconfig"
 
 # Disable automatic brew cleanup. Unexpected cleanups when trying to install something
 export HOMEBREW_NO_INSTALL_CLEANUP=1
@@ -47,6 +45,27 @@ export HOMEBREW_NO_INSTALL_CLEANUP=1
 # Turn off homebrew analytics
 export HOMEBREW_NO_ANALYTICS=1
 
-# Set brew prefix once for reuse later so we don't need to keep re-running
-# `brew --prefix`, which can be slow in certain environments
-export BREW_PREFIX=$(brew --prefix)
+# Kept for scripts that still use BREW_PREFIX; always /opt/homebrew on Apple Silicon
+export BREW_PREFIX="$HOMEBREW_PREFIX"
+
+# Set the config path for the cheat cli
+# https://github.com/cheat/cheat/blob/d34177729d3369da9d74756f8cf3a762bd96604c/INSTALLING.md#confyml
+export CHEAT_CONFIG_PATH="~/.dotfiles/cheat/conf.yml"
+
+# Docker runs native arm64 images by default. For a one-off amd64 image use
+# `docker run --platform linux/amd64 ...` rather than forcing emulation globally.
+
+# android
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+
+# https://superuser.com/questions/365847/where-should-the-xdg-config-home-variable-be-defined
+export XDG_CONFIG_HOME="$DOTFILES/.config"
+
+# Starship prompt config (tracked in this repo)
+export STARSHIP_CONFIG="$DOTFILES/.config/starship.toml"
+
+# https://github.com/rtk-ai/rtk#privacy--telemetry
+export RTK_TELEMETRY_DISABLED=1
+
+# https://github.com/fern-api/fern/pull/4239
+export FERN_DISABLE_TELEMETRY=true

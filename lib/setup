@@ -1,0 +1,103 @@
+#!/usr/bin/env zsh
+
+# First-time setup that would otherwise be manual. Every function is safe to re-run.
+
+# Git identity lives in ~/.gitconfig.local (untracked), which dotfiles/gitconfig
+# includes. ~/.gitconfig itself is overwritten from the repo on every sync.
+# Uses GIT_AUTHOR_NAME / GIT_AUTHOR_EMAIL if set, otherwise asks once.
+configure_git_identity() {
+  local file="$HOME/.gitconfig.local"
+  local name email
+  name="$(git config --file "$file" user.name 2>/dev/null)"
+  email="$(git config --file "$file" user.email 2>/dev/null)"
+
+  if [[ -n "$name" && -n "$email" ]]; then
+    report_present "git identity: $name <$email>"
+    return 0
+  fi
+
+  e_header "Setting your git identity (saved to ~/.gitconfig.local)..."
+  name="${name:-$GIT_AUTHOR_NAME}"
+  email="${email:-$GIT_AUTHOR_EMAIL}"
+  if [[ -t 0 ]]; then
+    [[ -n "$name" ]] || read "name?Git name: "
+    [[ -n "$email" ]] || read "email?Git email: "
+  fi
+
+  if [[ -n "$name" && -n "$email" ]]; then
+    git config --file "$file" user.name "$name" && \
+      git config --file "$file" user.email "$email"
+    report_status $? "git identity: $name <$email>"
+  else
+    report_todo "Set your git identity: GIT_AUTHOR_NAME=… GIT_AUTHOR_EMAIL=… dotfiles --no-sync --no-packages"
+  fi
+}
+
+# VS Code user settings: Claude Code wrapper (machine-scoped, so Settings Sync
+# never brings it) and the Nerd Font for the integrated terminal (only if no
+# terminal font is set yet).
+configure_vscode() {
+  local dir="$HOME/Library/Application Support/Code/User"
+  local file="$dir/settings.json"
+  local jq_bin tmp
+  jq_bin="$(command -v jq || echo /usr/bin/jq)"
+
+  if [[ ! -x "$jq_bin" ]]; then
+    report_todo "VS Code: jq not found, so settings.json wasn't updated"
+    return 1
+  fi
+
+  mkdir -p "$dir"
+  [[ -s "$file" ]] || echo '{}' > "$file"
+
+  tmp="$(mktemp)"
+  if "$jq_bin" --arg wrapper "$DOTFILES/bin/claude" '
+      .["claudeCode.claudeProcessWrapper"] = $wrapper
+      | .["terminal.integrated.fontFamily"] //= "FiraCode Nerd Font Mono"
+    ' "$file" > "$tmp" 2>/dev/null; then
+    if cmp -s "$tmp" "$file"; then
+      rm -f "$tmp"
+      report_present "VS Code settings (Claude wrapper, terminal font)"
+    else
+      cp "$file" "$file.bak" && mv "$tmp" "$file"
+      report_status $? "VS Code settings (Claude wrapper, terminal font)"
+    fi
+  else
+    # settings.json has comments/trailing commas, which jq can't parse
+    rm -f "$tmp"
+    report_todo "VS Code: add \"claudeCode.claudeProcessWrapper\": \"$DOTFILES/bin/claude\" to $file"
+  fi
+}
+
+# Safari's preferences are sandboxed; macosdefaults can only change them when
+# the terminal has Full Disk Access. That permission can't be granted by a script.
+has_full_disk_access() {
+  ls "$HOME/Library/Containers/com.apple.Safari/Data/Library/Preferences" &> /dev/null
+}
+
+open_full_disk_access_settings() {
+  open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" 2> /dev/null
+}
+
+# Add a "To do" entry to the report for each step that still needs you.
+check_manual_steps() {
+  if ! has_full_disk_access; then
+    report_todo "Full Disk Access: enable it for your terminal (System Settings → Privacy & Security → Full Disk Access), then run \`macosdefaults\` again to apply the Safari settings"
+  fi
+
+  if type gh &> /dev/null && ! gh auth status &> /dev/null; then
+    report_todo "GitHub: \`gh auth login --git-protocol ssh --web\` (also creates and uploads an SSH key)"
+  fi
+
+  if type claude &> /dev/null && ! jq -e '.oauthAccount' "$HOME/.claude.json" &> /dev/null; then
+    report_todo "Claude Code: run \`claude\` and log in"
+  fi
+
+  if type aws &> /dev/null && [[ ! -s "$HOME/.aws/config" ]]; then
+    report_todo "AWS: \`aws configure sso\`, or create a profile for every account with \`granted sso populate --sso-region <region> <start-url>\`"
+  fi
+
+  if [[ -d "/Applications/Alfred 6.app" && ! -e "$HOME/Library/Application Support/Alfred/license.plist" ]]; then
+    report_todo "Alfred: open it and activate the Powerpack"
+  fi
+}

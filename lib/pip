@@ -1,7 +1,42 @@
 #!/usr/bin/env zsh
 
-install_termcolor() {
-  e_header "Installing termcolor..."
+# Test whether a pipx package is already installed
+# $1 - package name
+pipx_package_exists() {
+  if pipx list | grep -E "^\s+$1\s+" &>/dev/null; then
+    printf "%s already installed.\n" "$1"
+    return 0
+  fi
 
-  pip3 install termcolor
+  e_warning "Missing package: $1"
+  return 1
+}
+
+# Install Python CLI applications using pipx
+# pipx installs each package in its own isolated virtual environment
+install_pipx_packages() {
+  # Check for pipx
+  if ! type 'pipx' &> /dev/null; then
+    e_error "Error: pipx not found."
+    report_failed "pipx packages: pipx not found"
+    return 1
+  fi
+
+  e_header "Installing Python CLI applications..."
+
+  # Array of desired packages
+  # These should be CLI tools/applications, not libraries
+  # Libraries should be installed per-project using virtual environments
+  local -a desired_packages=(
+    'termcolor'
+  )
+
+  for package in ${desired_packages[@]}; do
+    if pipx_package_exists $package; then
+      report_present "pipx: $package"
+    else
+      pipx install $package
+      report_status $? "pipx: $package"
+    fi
+  done
 }
