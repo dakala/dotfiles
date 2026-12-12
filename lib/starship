@@ -21,3 +21,37 @@ configure_starship() {
     report_failed "iTerm2 profile: FiraCode Nerd Font Mono"
   fi
 }
+
+# Give Terminal.app the same font as iTerm2, by changing the font of its default
+# profile. Only replaces Apple's stock fonts (SF Mono, Menlo): a font you chose
+# yourself is kept. Run from another app (e.g. iTerm2), macOS asks once to allow
+# it to control Terminal.
+configure_terminal_font() {
+  if ! brew list --cask font-fira-code-nerd-font &> /dev/null && \
+     ! ls "$HOME"/Library/Fonts/FiraCode*NerdFont* /Library/Fonts/FiraCode*NerdFont* &> /dev/null; then
+    report_skipped "Terminal font: FiraCode Nerd Font isn't installed"
+    return
+  fi
+
+  local result
+  result=$(osascript 2>&1 <<'APPLESCRIPT'
+tell application "Terminal"
+  set s to default settings
+  set f to font name of s
+  if f starts with "FiraCode" then return "present"
+  if f does not start with "SFMono" and f does not start with "Menlo" then return "custom:" & f
+  set font name of s to "FiraCodeNFM-Reg"
+  set font size of s to 14
+  return "set:" & (name of s)
+end tell
+APPLESCRIPT
+)
+
+  case "$result" in
+    present)  report_present "Terminal font: FiraCode Nerd Font Mono" ;;
+    custom:*) report_present "Terminal font: kept your choice (${result#custom:})" ;;
+    set:*)    report_installed "Terminal font: FiraCode Nerd Font Mono 14pt (profile \"${result#set:}\")" ;;
+    *-1743*)  report_todo "Terminal font: allow your terminal to control Terminal (System Settings → Privacy & Security → Automation), then rerun dotfiles" ;;
+    *)        report_failed "Terminal font: $result" ;;
+  esac
+}

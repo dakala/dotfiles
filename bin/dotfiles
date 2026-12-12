@@ -167,10 +167,11 @@ else
 fi
 
 # Configure apps and accounts (idempotent; runs every time)
-e_header "Configuring git, VS Code and iTerm2..."
+e_header "Configuring git, VS Code, iTerm2 and Terminal..."
 configure_git_identity
 configure_vscode
 configure_starship
+configure_terminal_font
 
 # Safari settings need Full Disk Access; open the right Settings pane so it's one click
 if [[ $configure_macos ]] && ! has_full_disk_access; then
