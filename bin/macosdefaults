@@ -338,8 +338,8 @@ defaults write com.apple.dock mouse-over-hilite-stack -bool true
 # pin the dock in the middle
 defaults write com.apple.dock pinning -string middle
 
-# Set the icon size of Dock items to 36 pixels
-defaults write com.apple.dock tilesize -int 36
+# Set the icon size of Dock items to 44 pixels (Size slider runs 16-128)
+defaults write com.apple.dock tilesize -int 44
 
 # Change minimize/maximize window effect
 defaults write com.apple.dock mineffect -string "scale"
@@ -347,8 +347,10 @@ defaults write com.apple.dock mineffect -string "scale"
 # Minimize windows into their application’s icon
 defaults write com.apple.dock minimize-to-application -bool true
 
-# magnified icon size
-defaults write com.apple.dock largesize -int 56
+# Magnify icons on hover, to 96 pixels: just under 75% on the
+# Magnification slider (which also runs 16-128)
+defaults write com.apple.dock magnification -bool true
+defaults write com.apple.dock largesize -int 96
 
 # turn autohide ON
 defaults write com.apple.dock autohide -bool false
