@@ -35,6 +35,10 @@ cask_exists() {
   return 1
 }
 
+# Tap a third-party repository and trust it, so Homebrew 6+ loads its formulae
+# without a "Do you want to proceed with the trust change?" prompt. Only taps
+# listed in run_brew are trusted; `brew untrust <tap>` revokes it.
+# $1 - tap name (user/repository)
 brew_tap() {
   if brew tap | grep -qx "$1"; then
     echo "already tapped - $1"
@@ -44,6 +48,9 @@ brew_tap() {
     brew tap "$1"
     report_status $? "tap: $1"
   fi
+
+  brew trust "$1"
+  report_status $? "trust: $1"
 }
 
 # Install a formula unless present, and record the result

@@ -36,13 +36,12 @@ fi
 cd ${DOTFILES}
 source ./lib/utils
 
-# Validate sudo credentials upfront
-e_header "This script may require sudo privileges for some operations..."
-sudo -v
+# Ask for the sudo password once and keep it cached for the whole run
+keep_sudo_alive
 
-# Keep sudo alive until the script ends: the Xcode Command Line Tools and some
-# casks take longer than sudo's 5-minute timeout.
-while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
+# Homebrew 6+ asks "Do you want to proceed with the installation?" by default.
+# This is an unattended bootstrap, so don't ask (bin/dotfiles inherits this).
+export HOMEBREW_NO_ASK=1
 
 # Check for Homebrew. Its installer also installs the Xcode Command Line Tools
 # if they're missing, so there's no separate step for them.

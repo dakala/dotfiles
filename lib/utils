@@ -61,3 +61,15 @@ require_apple_silicon() {
     exit 1
   fi
 }
+
+# Ask for the sudo password once, then keep it cached until the calling script
+# exits: Homebrew's installer and some casks (.pkg installers) need sudo, and a
+# full run takes longer than sudo's 5-minute timeout. Safe to call twice.
+keep_sudo_alive() {
+  [[ -n "$DOTFILES_SUDO_KEEPALIVE" ]] && return 0
+  e_header "Some steps need administrator rights; enter your password once..."
+  sudo -v || return 1
+  export DOTFILES_SUDO_KEEPALIVE=1
+  local parent=$$
+  while true; do sudo -n true; sleep 60; kill -0 "$parent" || exit; done 2>/dev/null &
+}
