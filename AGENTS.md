@@ -1,14 +1,14 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- `install.sh` is the bootstrap entry point for new Apple Silicon Macs; it fetches the repo, installs Homebrew, and runs `bin/dotfiles --install-casks`.
+- `install.sh` is the bootstrap entry point for new Apple Silicon Macs; it fetches the repo, installs Homebrew (which installs the Xcode Command Line Tools if missing), and runs `bin/dotfiles --install-casks --configure-macos --yes`.
 - `bin/` holds the primary CLIs (e.g., `bin/dotfiles` for syncing/linking dotfiles, `bin/macosdefaults` for macOS tweaks, app launchers).
 - `lib/` contains shared shell helpers (brew/composer/node/pip/utils/zsh) sourced by the CLIs; keep shared logic here.
 - `functions/` and `oh-my-zsh-custom/` define zsh functions, aliases, paths, and exports loaded by `.zshrc`.
 - `dotfiles/` stores the tracked configuration files that get symlinked or mirrored into `$HOME` (`zshrc`, `gitconfig`, `curlrc`, etc.).
 
 ## Build, Test, and Development Commands
-- `./install.sh [--configure-macos] [--install-casks]` — full bootstrap; only run on macOS with Xcode CLT installed.
+- `./install.sh [dotfiles flags]` — full bootstrap on a new Apple Silicon Mac; installs the Xcode Command Line Tools itself, so they needn't be present. Any flags are passed on to `bin/dotfiles` (e.g. `--no-sync`). See the README's Prerequisites for what the Mac needs first.
 - `zsh bin/dotfiles --help` — show available flags for syncing (packages, macOS defaults, casks).
 - `zsh bin/dotfiles --no-sync --no-packages` — re-link dotfiles without pulling or touching packages; safe for iterative edits.
 - `zsh bin/macosdefaults` — apply macOS defaults independently if you skipped them during install.

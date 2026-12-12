@@ -31,6 +31,28 @@ below can be opted-out of.
 - Optionally installs [applications](lib/brew) via `brew install --cask` with `--install-casks` (on by default in `install.sh`).
 - Ends with a report of what was installed, what failed and what was skipped, also saved to `~/Library/Logs/dotfiles-report.txt`.
 
+## Prerequisites
+
+The installer fetches everything else itself: the Xcode Command Line Tools, Homebrew and git. Don't install Xcode, git or Homebrew first. A new Mac needs only these steps, from unboxing to the install command:
+
+1. **Go through Setup Assistant.**
+   - Create your user account here. The first account is an administrator, which the installer needs for `sudo`. It asks for this account's password once.
+   - Signing in with your Apple Account and turning on iCloud is fine. The installer doesn't use either, and doesn't need the App Store.
+   - Turn on FileVault when asked. If it's off, `macosdefaults` warns you at the end.
+2. **Update macOS** (System Settings → General → Software Update) and restart if asked, so that an update doesn't restart the Mac partway through the run.
+3. **Plug in the power adapter and connect to a fast network.** The run downloads several gigabytes (the Command Line Tools, Android Studio and the other apps) and takes a while. Keep the lid open so the Mac doesn't sleep.
+4. **Open Safari once, then quit it.** This creates Safari's settings folder, which `macosdefaults` changes.
+5. **Give Terminal Full Disk Access** (optional), so that the Safari settings apply on the first run: System Settings → Privacy & Security → Full Disk Access, click **+** and choose Applications → Utilities → Terminal. If Terminal is open, quit and reopen it. If you skip this step, the end-of-run report lists it under **To do**.
+6. **Open Terminal** (Applications → Utilities, or ⌘Space and type "Terminal"). Use the built-in Terminal: iTerm2 isn't installed yet. It must run natively, not under Rosetta, which is the default on a new Mac.
+
+Have these ready:
+
+- your git name and email, which the run asks for (or pass them as variables, see below)
+- your GitHub login and its two-factor device, for `gh auth login` after the run
+- your Claude account, for `claude` after the run
+
+Only if you use them: your AWS SSO start URL and region, and your Alfred Powerpack licence. Alfred works without the Powerpack, and the AWS tools are installed whether or not you set up profiles.
+
 ## Installation
 
 On a new Mac, run this one command. It needs your password once, then runs unattended:
