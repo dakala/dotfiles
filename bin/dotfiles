@@ -27,6 +27,10 @@ require_apple_silicon
 eval "$(/opt/homebrew/bin/brew shellenv)"
 BREW_PREFIX="$HOMEBREW_PREFIX"
 
+# Homebrew 6+ asks "Do you want to proceed with the installation?" before every
+# install. We install a fixed list on purpose, so don't ask.
+export HOMEBREW_NO_ASK=1
+
 # Help text
 if [[ "$1" == "-h" || "$1" == "--help" ]]; then
   run_help
@@ -45,6 +49,12 @@ do
     -*|--*) e_warning "Warning: invalid option $opt" ;;
   esac
 done
+
+# Installing packages or apps can need sudo (e.g. .pkg-based casks); ask once
+# up front rather than partway through. No-op when install.sh already did.
+if [[ ! $no_packages || $install_casks ]]; then
+  keep_sudo_alive
+fi
 
 link() {
   # Force create/replace the symlink.
