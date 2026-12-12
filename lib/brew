@@ -103,6 +103,7 @@ run_brew() {
 
   # Third-party taps
   brew_tap bramstein/webfonttools
+  brew_tap ddev/ddev
   brew_tap mongodb/brew
   brew_tap teamookla/speedtest
 
@@ -120,6 +121,7 @@ run_brew() {
     'granted' # switch AWS accounts/roles: `assume <profile>`
     'cheat' # used by $CHEAT_CONFIG_PATH / cheatsheets in this repo
     'coreutils' # GNU core utilities (those that come with macOS are outdated)
+    'ddev/ddev/ddev' # local PHP/Drupal environments; needs OrbStack (cask below)
     'fnm' # Node version manager (replaces nvm)
     'gh'
     'ghostscript'
@@ -183,6 +185,7 @@ run_brew() {
   # Casks that support command-line tools, so they're installed even without --install-casks
   local -a cli_casks=(
     'font-fira-code-nerd-font' # glyphs for the Starship prompt
+    'orbstack' # Docker engine + CLI for DDEV (replaces Docker Desktop)
     'session-manager-plugin' # AWS CLI: `aws ssm start-session`
   )
 
