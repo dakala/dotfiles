@@ -27,8 +27,8 @@ install_pipx_packages() {
   # Array of desired packages
   # These should be CLI tools/applications, not libraries
   # Libraries should be installed per-project using virtual environments
+  # e.g. 'httpie' or 'ruff'
   local -a desired_packages=(
-    'termcolor'
   )
 
   for package in ${desired_packages[@]}; do
