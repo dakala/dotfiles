@@ -163,7 +163,6 @@ run_brew() {
     'screen'
     'sevenzip' # replaces p7zip
     'sfnt2woff'
-    'sfnt2woff-zopfli'
     'starship'
     'teamookla/speedtest/speedtest' # replaces deprecated speedtest-cli
     'tmux'
@@ -244,7 +243,6 @@ run_brew_cask() {
     [slack]='Slack'
     [studio-3t]='Studio 3T' # replaces robo-3t
     [tableplus]='TablePlus'
-    [visual-paradigm-ce]='Visual Paradigm'
     [visual-studio-code]='Visual Studio Code'
     [vlc]='VLC'
     [whatsapp]='WhatsApp'
