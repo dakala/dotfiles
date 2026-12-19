@@ -157,6 +157,8 @@ To install more formulae or apps on one machine without editing [`lib/brew`](lib
 
 Pass them for one run (`EXTRA_BREW_CASKS="spotify" dotfiles`) or export them in `~/.zshrc.before` to keep them for every run.
 
+Database and web servers (MariaDB, MongoDB, Apache) are deliberately not on the standard list: they run in containers, through DDEV. To connect from the Mac, use TablePlus or Studio 3T, or `ddev mysql` inside a project. If you need a command-line client for a remote database, add it here, e.g. `EXTRA_BREW_FORMULAE="mongosh mariadb"`.
+
 Global npm packages are not installed by default. To opt in, uncomment `install_npm_packages` in [`bin/dotfiles`](bin/dotfiles) and edit the list in [`lib/node`](lib/node).
 
 ## Custom macOS defaults
