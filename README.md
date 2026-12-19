@@ -43,6 +43,9 @@ The installer fetches everything else itself: the Xcode Command Line Tools, Home
 3. **Plug in the power adapter and connect to a fast network.** The run downloads several gigabytes (the Command Line Tools, Android Studio and the other apps) and takes a while. Keep the lid open so the Mac doesn't sleep.
 4. **Open Safari once, then quit it.** This creates Safari's settings folder, which `macosdefaults` changes.
 5. **Give Terminal Full Disk Access** (optional), so that the Safari settings apply on the first run: System Settings → Privacy & Security → Full Disk Access, click **+** and choose Applications → Utilities → Terminal. If Terminal is open, quit and reopen it. If you skip this step, the end-of-run report lists it under **To do**.
+   - On macOS 27 (Golden Gate), a popup then suggests choosing folders for Terminal instead. Click **Bypass System Protections**: that's the button that gives Full Disk Access (confirmed on 27.3).
+   - To check, run `ls ~/Library/Containers/com.apple.Safari/Data/Library/Preferences` in the reopened Terminal. It should list files.
+   - This lets anything you run in Terminal read protected data such as Mail, Messages and backups. Only the Safari settings need it, so you can turn it off again after the run.
 6. **Open Terminal** (Applications → Utilities, or ⌘Space and type "Terminal"). Use the built-in Terminal: iTerm2 isn't installed yet. It must run natively, not under Rosetta, which is the default on a new Mac.
 
 Have these ready:
