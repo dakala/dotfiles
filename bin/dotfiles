@@ -185,7 +185,7 @@ fi
 e_header "Configuring git, VS Code, iTerm2 and Terminal..."
 configure_git_identity
 configure_vscode
-configure_starship
+configure_iterm2_font
 configure_terminal_font
 configure_mkcert
 configure_orbstack
