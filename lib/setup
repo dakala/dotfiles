@@ -69,6 +69,34 @@ configure_vscode() {
   fi
 }
 
+# Trust mkcert's local certificate authority, so browsers accept DDEV's HTTPS
+# sites. Run every time: Firefox can only be set up once it has been opened.
+configure_mkcert() {
+  type mkcert &> /dev/null || return 0
+  e_header "Trusting local HTTPS certificates for DDEV..."
+  mkcert -install
+  report_status $? "mkcert: local HTTPS certificates trusted"
+}
+
+# OrbStack never uses more than 8 GB unless told to. On Macs with 32 GB or more,
+# raise that to 16 GB; any other value is your own choice and is kept.
+configure_orbstack() {
+  local default_mib=8192 wanted_mib=16384
+  local current_mib
+  type orb &> /dev/null || return 0
+  (( $(sysctl -n hw.memsize) >= 32 * 1024 ** 3 )) || return 0
+
+  current_mib="$(orb config show 2>/dev/null < /dev/null | awk -F'[:= ]+' '$1 == "memory_mib" {print $2}')"
+  if [[ -z "$current_mib" ]]; then
+    report_todo "OrbStack: open it, then raise Settings → System → Memory limit to 16 GB"
+  elif [[ "$current_mib" == "$default_mib" ]]; then
+    orb config set memory_mib "$wanted_mib" < /dev/null
+    report_status $? "OrbStack: memory limit 16 GB"
+  else
+    report_present "OrbStack: memory limit $current_mib MiB"
+  fi
+}
+
 # Safari's preferences are sandboxed; macosdefaults can only change them when
 # the terminal has Full Disk Access. That permission can't be granted by a script.
 has_full_disk_access() {
