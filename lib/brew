@@ -229,6 +229,7 @@ run_brew_cask() {
     [bitwarden]='Bitwarden'
     [caffeine]='Caffeine'
     [chatgpt]='ChatGPT'
+    [claude-code]='Claude Code'
     [dash]='Dash'
     [drawio]='draw.io'
     [firefox]='Firefox'
