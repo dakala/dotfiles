@@ -86,6 +86,12 @@ mirrorfiles() {
 if [[ $no_sync ]]; then
   printf "Skipped dotfiles sync.\n"
   report_skipped "dotfiles sync (--no-sync)"
+elif [[ -n "$DOTFILES_RESTARTED" ]]; then
+  # Second half of the sync: this is the updated script, restarted below
+  unset DOTFILES_RESTARTED
+  report_installed "git pull (dotfiles repo)"
+  mirrorfiles
+  report_installed "dotfiles linked into \$HOME"
 else
   # Ask before potentially overwriting files
   seek_confirmation "Warning: This step may overwrite your existing dotfiles."
@@ -93,8 +99,16 @@ else
   if is_confirmed; then
     e_header "Syncing dotfiles..."
     # Pull down the latest changes
+    head_before="$(git rev-parse HEAD)"
     git pull --rebase origin main
-    report_status $? "git pull (dotfiles repo)"
+    pull_status=$?
+
+    # This script and lib/ are already loaded, so start again to use new versions
+    if [[ $pull_status -eq 0 && "$(git rev-parse HEAD)" != "$head_before" ]]; then
+      e_success "Dotfiles updated; restarting with the new version..."
+      DOTFILES_RESTARTED=1 exec zsh "$DOTFILES/bin/dotfiles" "$@"
+    fi
+    report_status $pull_status "git pull (dotfiles repo)"
     mirrorfiles
     report_installed "dotfiles linked into \$HOME"
   else
