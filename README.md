@@ -96,7 +96,7 @@ Set up for you:
 - **iTerm2**: FiraCode Nerd Font Mono 16pt in your default profile, if it still uses a stock font (Monaco or Menlo). iTerm2 must be closed for this; if it's open, the report says so under **To do**.
 - **Terminal**: FiraCode Nerd Font Mono 14pt in your default profile, if it still uses Apple's stock font (SF Mono or Menlo). Run from iTerm2, macOS asks once to let iTerm2 control Terminal.
 - **DDEV**: `mkcert`'s local certificate authority is trusted, so browsers accept DDEV's HTTPS sites. For Firefox, open it once and run `dotfiles` again.
-- **OrbStack**: on Macs with 32 GB of memory or more, the default 8 GB memory limit is raised to 16 GB. A limit you've set yourself is kept.
+- **OrbStack**: its `docker` command and plugins, which DDEV needs, are linked into place. On Macs with 32 GB of memory or more, the default 8 GB memory limit is raised to 16 GB. A limit you've set yourself is kept.
 - **Alfred**: ⌘Space is freed from Spotlight.
 - **Full Disk Access**: the right System Settings pane is opened for you, so it's one toggle.
 

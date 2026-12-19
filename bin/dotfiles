@@ -188,6 +188,7 @@ configure_vscode
 configure_iterm2_font
 configure_terminal_font
 configure_mkcert
+link_orbstack_tools
 configure_orbstack
 
 # SSH key and Git host logins. Last of the setup steps, because it needs you.
