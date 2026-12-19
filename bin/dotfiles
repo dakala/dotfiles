@@ -17,6 +17,7 @@ source ./lib/node
 source ./lib/pip
 source ./lib/report
 source ./lib/setup
+source ./lib/ssh
 source ./lib/starship
 source ./lib/utils
 source ./lib/zsh
@@ -172,6 +173,9 @@ configure_git_identity
 configure_vscode
 configure_starship
 configure_terminal_font
+
+# SSH key and Git host logins. Last of the setup steps, because it needs you.
+configure_git_hosts
 
 # Safari settings need Full Disk Access; open the right Settings pane so it's one click
 if [[ $configure_macos ]] && ! has_full_disk_access; then

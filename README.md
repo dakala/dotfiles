@@ -48,14 +48,15 @@ The installer fetches everything else itself: the Xcode Command Line Tools, Home
 Have these ready:
 
 - your git name and email, which the run asks for (or pass them as variables, see below)
-- your GitHub login and its two-factor device, for `gh auth login` after the run
+- your GitHub, GitLab and Bitbucket logins and their two-factor devices, for the end of the run
+- a passphrase for your new SSH key (macOS remembers it in the Keychain)
 - your Claude account, for `claude` after the run
 
 Only if you use them: your AWS SSO start URL and region, and your Alfred Powerpack licence. Alfred works without the Powerpack, and the AWS tools are installed whether or not you set up profiles.
 
 ## Installation
 
-On a new Mac, run this one command. It needs your password once, then runs unattended:
+On a new Mac, run this one command. It needs your password once, runs unattended, then needs you again at the end:
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/dakala/dotfiles/main/install.sh)"
@@ -66,11 +67,12 @@ The command:
 - installs the Xcode Command Line Tools and Homebrew
 - installs the formulae and apps
 - applies the [macOS defaults](bin/macosdefaults)
-- links the dotfiles and configures git, VS Code, iTerm2 and Terminal.
+- links the dotfiles and configures git, VS Code, iTerm2 and Terminal
+- creates your SSH key and adds it to GitHub, GitLab and Bitbucket.
 
-It answers "yes" to its own confirmation prompts. The one thing it may ask is your git name and email.
+It answers "yes" to its own confirmation prompts. At the end it asks for your git name and email, then takes you through the [SSH key and Git logins](#ssh-key-github-gitlab-and-bitbucket).
 
-To skip the prompt, name the Mac, or add packages on top of the standard lists (see [Extra packages](#extra-packages)), set variables first:
+To skip the git name and email prompts, name the Mac, or add packages on top of the standard lists (see [Extra packages](#extra-packages)), set variables first:
 
 ```sh
 GIT_AUTHOR_NAME="Your Name" GIT_AUTHOR_EMAIL="you@example.com" \
@@ -98,10 +100,21 @@ Some steps need you: logins, licences, and permissions that macOS won't let a sc
 | Step | Command |
 | :- | :- |
 | Full Disk Access for your terminal, so the Safari settings apply | toggle it in the pane that opens, then run `macosdefaults` |
-| GitHub login (also creates and uploads an SSH key) | `gh auth login --git-protocol ssh --web` |
+| SSH key, GitHub, GitLab or Bitbucket, if you skipped one | `dotfiles --no-sync --no-packages` |
 | Claude Code login | `claude` |
 | AWS profiles | `aws configure sso`, or `granted sso populate --sso-region <region> <start-url>` for every account at once |
 | Alfred Powerpack | open Alfred and enter your licence |
+
+### SSH key, GitHub, GitLab and Bitbucket
+
+The last part of the run needs you for a few minutes. It waits for you before each step, and you can skip any of the hosts:
+
+1. **SSH key**: choose a passphrase. This creates `~/.ssh/id_ed25519`, one key for all three accounts, and saves the passphrase in the Keychain. An existing key at that path is kept.
+2. **GitHub**: approve the login in your browser. The one-time code is already on the clipboard. `gh` is then logged in and your key is uploaded.
+3. **GitLab** (gitlab.com): approve the login in your browser. `glab` is then logged in and your key is uploaded.
+4. **Bitbucket**: the SSH keys page opens with your key on the clipboard. Choose **Add key** and paste it. Bitbucket has no CLI login, so this one can't be fully automated.
+
+Each upload is checked by connecting to the host with the key. Later runs of `dotfiles` ask only about hosts that aren't set up yet. The key is named after the Mac, so set `COMPUTER_NAME` if you want a particular name.
 
 ## Usage
 

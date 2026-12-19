@@ -1,0 +1,194 @@
+#!/usr/bin/env zsh
+
+# SSH key for this Mac, and logins for GitHub, GitLab and Bitbucket. Every
+# function is safe to re-run: a host that already accepts the key is left alone.
+
+SSH_KEY="$HOME/.ssh/id_ed25519"
+
+# Published host keys, so the first connection doesn't ask to trust the host.
+# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+# https://docs.gitlab.com/user/gitlab_com/#ssh-known_hosts-entries
+# https://bitbucket.org/site/ssh
+GIT_HOST_KEYS=(
+  'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl'
+  'gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf'
+  'bitbucket.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIazEu89wgQZ4bqs3d63QSMzYVa0MuJ2e2gKTKqu+UUO'
+)
+
+GIT_HOSTS_RETRY='run `dotfiles --no-sync --no-packages`'
+
+# Name shown next to the key in each account
+ssh_key_title() {
+  scutil --get ComputerName 2>/dev/null || hostname -s
+}
+
+# Trust the Git hosts, and have macOS keep the passphrase in the Keychain
+configure_ssh() {
+  local config="$HOME/.ssh/config" known_hosts="$HOME/.ssh/known_hosts" entry
+
+  mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+
+  for entry in "${GIT_HOST_KEYS[@]}"; do
+    /usr/bin/ssh-keygen -F "${entry%% *}" -f "$known_hosts" &> /dev/null || \
+      print -r -- "$entry" >> "$known_hosts"
+  done
+
+  # Appended, because ssh uses the first value it finds: existing settings win
+  if ! grep -qsi 'UseKeychain yes' "$config"; then
+    cat >> "$config" <<'CONFIG'
+
+# Added by dotfiles: load keys on first use, passphrases from the Keychain
+Host *
+  IgnoreUnknown UseKeychain
+  UseKeychain yes
+  AddKeysToAgent yes
+CONFIG
+    chmod 600 "$config"
+  fi
+}
+
+ssh_key_loaded() {
+  local fingerprint
+  fingerprint="$(/usr/bin/ssh-keygen -lf "$SSH_KEY.pub" | awk '{print $2}')"
+  /usr/bin/ssh-add -l 2>/dev/null | grep -qF -- "$fingerprint"
+}
+
+# Create the key if there isn't one, and load it into the agent
+ensure_ssh_key() {
+  if [[ -f "$SSH_KEY" ]]; then
+    report_present "SSH key: $SSH_KEY"
+  else
+    e_header "Creating an SSH key. Choose a passphrase; macOS will remember it..."
+    /usr/bin/ssh-keygen -t ed25519 -C "$(ssh_key_title)" -f "$SSH_KEY"
+    report_status $? "SSH key: $SSH_KEY"
+  fi
+  [[ -f "$SSH_KEY" ]] || return 1
+  [[ -f "$SSH_KEY.pub" ]] || /usr/bin/ssh-keygen -y -f "$SSH_KEY" > "$SSH_KEY.pub" || return 1
+
+  ssh_key_loaded && return 0
+  /usr/bin/ssh-add --apple-load-keychain &> /dev/null
+  ssh_key_loaded || /usr/bin/ssh-add --apple-use-keychain "$SSH_KEY"
+}
+
+# Does this host accept the key? 0 = yes, 1 = no, 2 = couldn't tell (e.g. offline)
+# $1 - host
+ssh_key_accepted() {
+  local output code
+  output="$(/usr/bin/ssh -T -i "$SSH_KEY" -o IdentitiesOnly=yes -o BatchMode=yes \
+    -o ConnectTimeout=10 "git@$1" 2>&1 < /dev/null)"
+  code=$?
+  # GitHub exits 1 even on success, because it has no shell to offer
+  [[ $code -eq 0 || "$output" == *"successfully authenticated"* ]] && return 0
+  [[ "$output" == *"Permission denied"* ]] && return 1
+  print -r -- "$output"
+  return 2
+}
+
+# Wait here, so that one-time login codes aren't created until you're back.
+# $1 - what is about to happen
+ready_for() {
+  local answer
+  printf "\n"
+  read "answer?$1. Press Enter to start, or s to skip: "
+  [[ "$answer" != [sS]* ]]
+}
+
+login_github() {
+  gh auth login --hostname github.com --git-protocol ssh --web --skip-ssh-key \
+    --clipboard --scopes admin:public_key
+}
+
+upload_key_github() {
+  gh ssh-key add "$SSH_KEY.pub" --title "$(ssh_key_title)" && return 0
+  # Logged in earlier without permission to manage keys
+  gh auth refresh --hostname github.com --scopes admin:public_key && \
+    gh ssh-key add "$SSH_KEY.pub" --title "$(ssh_key_title)"
+}
+
+login_gitlab() {
+  glab auth login --hostname gitlab.com --git-protocol ssh --web \
+    --container-registry-domains "gitlab.com,gitlab.com:443,registry.gitlab.com"
+}
+
+upload_key_gitlab() {
+  glab ssh-key add "$SSH_KEY.pub" --title "$(ssh_key_title)" --usage-type auth
+}
+
+# Bitbucket has no CLI login, and creating an API token takes longer than pasting
+# one key, so copy the key and open the page it goes in.
+upload_key_bitbucket() {
+  local answer
+  pbcopy < "$SSH_KEY.pub" || return 1
+  open "https://bitbucket.org/account/settings/ssh-keys/"
+  printf "Your public key is on the clipboard. In the page that opened, choose Add key and paste it.\n"
+  read "answer?Press Enter when you've added it: "
+}
+
+# Log in to a host's CLI if it has one, then upload the key unless it's accepted
+# $1 - display name
+# $2 - host
+# $3 - function suffix (login_<suffix>, upload_key_<suffix>)
+# $4 - CLI name (optional)
+setup_git_host() {
+  local name=$1 host=$2 suffix=$3 cli=$4
+  local needs_login needs_key
+
+  if [[ -n "$cli" ]]; then
+    if ! type "$cli" &> /dev/null; then
+      report_todo "$name: \`$cli\` isn't installed; run \`dotfiles --no-sync\`"
+      return 1
+    fi
+    "$cli" auth status --hostname "$host" &> /dev/null || needs_login=true
+  fi
+
+  ssh_key_accepted "$host"
+  case $? in
+    1) needs_key=true ;;
+    2) report_todo "$name: couldn't check the SSH key (see output above); when online, $GIT_HOSTS_RETRY"
+       return 1 ;;
+  esac
+
+  if [[ -z "$needs_login" && -z "$needs_key" ]]; then
+    report_present "$name: SSH key${cli:+ and $cli login}"
+    return 0
+  fi
+
+  if ! [[ -t 0 ]] || ! ready_for "$name: ${needs_login:+log in}${needs_login:+${needs_key:+ and }}${needs_key:+add your SSH key}"; then
+    report_todo "$name: not finished; $GIT_HOSTS_RETRY"
+    return 1
+  fi
+
+  if [[ -n "$needs_login" ]]; then
+    "login_$suffix"
+    local login_result=$?
+    report_status $login_result "$name: $cli login"
+    [[ $login_result -eq 0 ]] || return 1
+  fi
+
+  if [[ -n "$needs_key" ]]; then
+    "upload_key_$suffix" && ssh_key_accepted "$host"
+    report_status $? "$name: SSH key added and accepted"
+  fi
+}
+
+configure_git_hosts() {
+  # Same as .zshrc (02-exports.zsh). Without it, a login made by install.sh is
+  # saved in ~/.config, where gh and glab don't look in a normal shell.
+  local -x XDG_CONFIG_HOME="$DOTFILES/.config"
+
+  e_header "Setting up SSH, GitHub, GitLab and Bitbucket..."
+  configure_ssh
+
+  if [[ ! -f "$SSH_KEY" && ! -t 0 ]]; then
+    report_todo "SSH key, GitHub, GitLab and Bitbucket: $GIT_HOSTS_RETRY in a terminal"
+    return 1
+  fi
+  if ! ensure_ssh_key; then
+    report_todo "SSH key: couldn't create or load $SSH_KEY; $GIT_HOSTS_RETRY"
+    return 1
+  fi
+
+  setup_git_host "GitHub" github.com github gh
+  setup_git_host "GitLab" gitlab.com gitlab glab
+  setup_git_host "Bitbucket" bitbucket.org bitbucket
+}
