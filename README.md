@@ -117,7 +117,7 @@ The last part of the run needs you for a few minutes. It waits for you before ea
 1. **SSH key**: choose a passphrase. This creates `~/.ssh/id_ed25519`, one key for all three accounts, and saves the passphrase in the Keychain. An existing key at that path is kept.
 2. **GitHub**: approve the login in your browser. The one-time code is already on the clipboard. `gh` is then logged in and your key is uploaded.
 3. **GitLab** (gitlab.com): approve the login in your browser. `glab` is then logged in and your key is uploaded.
-4. **Bitbucket**: the SSH keys page opens with your key on the clipboard. Choose **Add key** and paste it. Bitbucket has no CLI login, so this one can't be fully automated.
+4. **Bitbucket**: the SSH keys page opens with your key on the clipboard. Choose **Add key** and paste it. Bitbucket has no CLI login, so this one can't be fully automated. Its SSH host is now `ssh.bitbucket.org`; `~/.ssh/config` sends the old `bitbucket.org` there, so existing clones keep working.
 
 Each upload is checked by connecting to the host with the key. Later runs of `dotfiles` ask only about hosts that aren't set up yet. The key is named after the Mac, so set `COMPUTER_NAME` if you want a particular name.
 

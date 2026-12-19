@@ -12,7 +12,7 @@ SSH_KEY="$HOME/.ssh/id_ed25519"
 GIT_HOST_KEYS=(
   'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl'
   'gitlab.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAfuCHKVTjquxvt6CM6tdG4SLp1Btn/nOeHHE5UOzRdf'
-  'bitbucket.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIazEu89wgQZ4bqs3d63QSMzYVa0MuJ2e2gKTKqu+UUO'
+  'ssh.bitbucket.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIazEu89wgQZ4bqs3d63QSMzYVa0MuJ2e2gKTKqu+UUO'
 )
 
 GIT_HOSTS_RETRY='run `dotfiles --no-sync --no-packages`'
@@ -43,8 +43,19 @@ Host *
   UseKeychain yes
   AddKeysToAgent yes
 CONFIG
-    chmod 600 "$config"
   fi
+
+  # Bitbucket no longer takes SSH connections on bitbucket.org. This keeps
+  # repositories cloned from git@bitbucket.org working.
+  if ! grep -qsF 'ssh.bitbucket.org' "$config"; then
+    cat >> "$config" <<'CONFIG'
+
+# Added by dotfiles: Bitbucket moved its SSH host
+Host bitbucket.org
+  HostName ssh.bitbucket.org
+CONFIG
+  fi
+  chmod 600 "$config"
 }
 
 ssh_key_loaded() {
@@ -190,5 +201,5 @@ configure_git_hosts() {
 
   setup_git_host "GitHub" github.com github gh
   setup_git_host "GitLab" gitlab.com gitlab glab
-  setup_git_host "Bitbucket" bitbucket.org bitbucket
+  setup_git_host "Bitbucket" ssh.bitbucket.org bitbucket
 }
