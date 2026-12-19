@@ -69,6 +69,26 @@ configure_vscode() {
   fi
 }
 
+# Let sudo accept Touch ID. Apple's sudo_local survives macOS updates; a Mac with
+# no fingerprint set up, or an SSH session, still asks for the password.
+configure_touch_id_sudo() {
+  local label="Touch ID for sudo"
+  local file="/etc/pam.d/sudo_local"
+
+  if grep -qs '^auth.*pam_tid\.so' "$file"; then
+    report_present "$label"
+  elif [[ -e "$file" ]]; then
+    report_todo "$label: add \`auth sufficient pam_tid.so\` to $file, which already has other settings"
+  elif [[ ! -f "$file.template" ]]; then
+    report_skipped "$label (not supported by this macOS)"
+  else
+    e_header "Turning on Touch ID for sudo (may ask for your password)..."
+    sed 's/^#auth/auth/' "$file.template" | sudo tee "$file" > /dev/null
+    grep -qs '^auth.*pam_tid\.so' "$file"
+    report_status $? "$label"
+  fi
+}
+
 # Trust mkcert's local certificate authority, so browsers accept DDEV's HTTPS
 # sites. Run every time: Firefox can only be set up once it has been opened.
 configure_mkcert() {
