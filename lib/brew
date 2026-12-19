@@ -126,8 +126,10 @@ run_brew() {
     'aws-vault' # credentials in the macOS Keychain
     'granted' # switch AWS accounts/roles: `assume <profile>`
     'cheat' # used by $CHEAT_CONFIG_PATH / cheatsheets in this repo
+    'cocoapods' # iPhone libraries for Expo/React Native apps
     'coreutils' # GNU core utilities (those that come with macOS are outdated)
     'ddev/ddev/ddev' # local PHP/Drupal environments; needs OrbStack (cask below)
+    'eas-cli' # Expo cloud builds and store submissions: `eas login` once
     'fnm' # Node version manager (replaces nvm)
     'gh' # GitHub CLI
     'ghostscript'
@@ -145,9 +147,11 @@ run_brew() {
     'lynx'
     'mkcert'
     'nss'
+    'openjdk@17' # Java for Android builds; linked by link_jdk_17 (lib/setup)
     'openssl@3'
     'php'
     'pipx'
+    'pnpm'
     'pv'
     'pyenv'
     'python'
