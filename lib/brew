@@ -226,6 +226,7 @@ run_brew_cask() {
     [araxis-merge]='Araxis Merge'
     [balsamiq-wireframes]='Balsamiq Wireframes'
     [beyond-compare]='Beyond Compare'
+    [bitwarden]='Bitwarden'
     [caffeine]='Caffeine'
     [dash]='Dash'
     [drawio]='draw.io'
