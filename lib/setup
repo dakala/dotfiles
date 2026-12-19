@@ -78,6 +78,27 @@ configure_mkcert() {
   report_status $? "mkcert: local HTTPS certificates trusted"
 }
 
+# DDEV's sites are *.ddev.site, which public DNS points at this Mac (127.0.0.1).
+# Many routers drop such answers, and DDEV then asks for your password to add
+# each new site to /etc/hosts. If yours does, look up ddev.site, and nothing
+# else, at Cloudflare's DNS instead.
+configure_ddev_dns() {
+  local label="DDEV: site addresses resolve without /etc/hosts"
+  local file="/etc/resolver/ddev.site"
+  local name="dotfiles-check.ddev.site"
+  type ddev &> /dev/null || return 0
+
+  if dscacheutil -q host -a name "$name" | grep -q '127\.0\.0\.1'; then
+    report_present "$label"
+  elif [[ "$(dig +short +time=3 +tries=1 @1.1.1.1 "$name" A 2> /dev/null)" != "127.0.0.1" ]]; then
+    report_skipped "$label (can't reach 1.1.1.1; rerun when online)"
+  else
+    e_header "Setting up DNS for DDEV's sites (may ask for your password)..."
+    sudo mkdir -p /etc/resolver && echo "nameserver 1.1.1.1" | sudo tee "$file" > /dev/null
+    report_status $? "$label"
+  fi
+}
+
 # DDEV needs the docker command and its Buildx plugin. Both come with OrbStack,
 # which doesn't always link them into place. Only missing links are added.
 link_orbstack_tools() {
