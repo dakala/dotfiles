@@ -1,25 +1,99 @@
 #!/usr/bin/env zsh
 
-ITERM2_PROFILE_GUID="dotfiles-firacode-nerd-font"
+ITERM2_FONT="FiraCodeNFM-Reg 16"
 
-# Point iTerm2 at FiraCode Nerd Font Mono so the Starship prompt's glyphs render.
-# Uses a dynamic profile (inherits everything else from your "Default" profile)
-# and makes it the default for new windows.
-configure_starship() {
-  e_header "Configuring Starship prompt font..."
+# Point iTerm2 at FiraCode Nerd Font Mono so the Starship prompt's glyphs render,
+# by changing the font of its default profile. Only replaces iTerm2's stock fonts
+# (Monaco, Menlo): a font you chose yourself is kept, and so is its size.
+configure_iterm2_font() {
+  local label="iTerm2 font: FiraCode Nerd Font Mono"
+  local app="/Applications/iTerm.app"
+  local domain="com.googlecode.iterm2"
 
-  if ! brew list --cask font-fira-code-nerd-font &> /dev/null; then
-    e_warning "FiraCode Nerd Font isn't installed; prompt icons will show as boxes."
+  # Earlier versions added a separate "Dotfiles" profile; take it away again
+  rm -f "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dotfiles-profile.json"
+
+  if [[ ! -d "$app" ]]; then
+    report_skipped "iTerm2 font: iTerm2 isn't installed"
+    return
+  fi
+  if ! brew list --cask font-fira-code-nerd-font &> /dev/null && \
+     ! ls "$HOME"/Library/Fonts/FiraCode*NerdFont* /Library/Fonts/FiraCode*NerdFont* &> /dev/null; then
+    report_skipped "iTerm2 font: FiraCode Nerd Font isn't installed"
+    return
   fi
 
-  local profiles_dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
-  if mkdir -p "$profiles_dir" && \
-     ln -fs "$DOTFILES/iterm2/dotfiles-profile.json" "$profiles_dir/dotfiles-profile.json" && \
-     defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$ITERM2_PROFILE_GUID"; then
-    report_installed "iTerm2 profile: FiraCode Nerd Font Mono (default for new windows)"
-  else
-    report_failed "iTerm2 profile: FiraCode Nerd Font Mono"
+  # Work on a copy of the settings; they're only written back if the font changes
+  local tmp_dir
+  tmp_dir="$(mktemp -d)" || { report_failed "$label"; return; }
+  local plist="$tmp_dir/iterm2.plist"
+  if ! defaults export "$domain" "$plist" &> /dev/null && \
+     [[ -f "$HOME/Library/Preferences/$domain.plist" ]]; then
+    report_failed "$label (couldn't read iTerm2's settings)"
+    rm -rf "$tmp_dir"
+    return
   fi
+
+  # The default profile, or "Default" if that isn't an ordinary profile
+  local default_guid guid name font
+  local index=0 target="" fallback=""
+  default_guid="$(_plist "$plist" "Print ':Default Bookmark Guid'")"
+  while guid="$(_plist "$plist" "Print ':New Bookmarks:$index:Guid'")"; do
+    name="$(_plist "$plist" "Print ':New Bookmarks:$index:Name'")"
+    if [[ "$guid" != "dotfiles-firacode-nerd-font" ]]; then
+      [[ "$guid" == "$default_guid" ]] && target=$index
+      [[ -z "$fallback" || "$name" == "Default" ]] && fallback=$index
+    fi
+    (( index++ ))
+  done
+  target="${target:-$fallback}"
+
+  if [[ -n "$target" ]]; then
+    font="$(_plist "$plist" "Print ':New Bookmarks:$target:Normal Font'")"
+    case "$font" in
+      FiraCode*)        report_present "$label"; rm -rf "$tmp_dir"; return ;;
+      ""|Monaco*|Menlo*) ;;
+      *)                report_present "iTerm2 font: kept your choice ($font)"; rm -rf "$tmp_dir"; return ;;
+    esac
+  fi
+
+  # iTerm2 writes its own copy of the settings back, so it can't be open
+  if pgrep -x iTerm2 &> /dev/null; then
+    report_todo "iTerm2 font: quit iTerm2, then run \`dotfiles --no-sync --no-packages\` from Terminal"
+    rm -rf "$tmp_dir"
+    return
+  fi
+
+  # iTerm2 has never been opened: create the Default profile it would have made
+  if [[ -z "$target" ]]; then
+    target=0
+    _plist "$plist" "Delete ':New Bookmarks'"
+    _plist "$plist" "Add ':New Bookmarks' array" && \
+      _plist "$plist" "Add ':New Bookmarks:0' dict" && \
+      _plist "$plist" "Merge '$app/Contents/Resources/DefaultBookmark.plist' ':New Bookmarks:0'" && \
+      _plist_set "$plist" ":New Bookmarks:0:Guid" "$(uuidgen)" && \
+      _plist_set "$plist" ":New Bookmarks:0:Name" "Default" && \
+      _plist_set "$plist" ":New Bookmarks:0:Terminal Type" "xterm-256color" || \
+      { report_failed "$label"; rm -rf "$tmp_dir"; return; }
+  fi
+
+  guid="$(_plist "$plist" "Print ':New Bookmarks:$target:Guid'")"
+  _plist_set "$plist" ":New Bookmarks:$target:Normal Font" "$ITERM2_FONT" && \
+    _plist_set "$plist" ":Default Bookmark Guid" "$guid" && \
+    defaults import "$domain" "$plist"
+  report_status $? "$label ${ITERM2_FONT##* }pt (default profile)"
+  rm -rf "$tmp_dir"
+}
+
+# $1 - plist file, $2 - PlistBuddy command
+_plist() {
+  /usr/libexec/PlistBuddy -c "$2" "$1" 2> /dev/null
+}
+
+# Set a string, adding the key if it's missing
+# $1 - plist file, $2 - key path, $3 - value
+_plist_set() {
+  _plist "$1" "Set '$2' '$3'" || _plist "$1" "Add '$2' string '$3'"
 }
 
 # Give Terminal.app the same font as iTerm2, by changing the font of its default

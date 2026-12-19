@@ -13,7 +13,7 @@ below can be opted-out of.
 
 - Installs Oh My Zsh with custom [exports](oh-my-zsh-custom/02-exports.zsh), [aliases](oh-my-zsh-custom/03-aliases.zsh), and [paths](oh-my-zsh-custom/01-paths.zsh).
 - Loads a [selection of omz plugins](dotfiles/zshrc), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) and [custom functions](functions).
-- Uses the [Starship](https://starship.rs/) prompt ([config](.config/starship.toml)) with FiraCode Nerd Font, set as iTerm2's default font via a [dynamic profile](iterm2/dotfiles-profile.json), and as the font of Terminal's default profile.
+- Uses the [Starship](https://starship.rs/) prompt ([config](.config/starship.toml)) with FiraCode Nerd Font, set as the font of the default profile in iTerm2 and Terminal.
 - Installs AWS tools: the AWS CLI with the Session Manager plugin, CDK, SAM CLI, aws-vault and Granted (`assume <profile>`), plus the Oh My Zsh `aws` plugin.
 - Installs custom "dotfiles":
   - [`.curlrc`](dotfiles/curlrc)
@@ -93,7 +93,7 @@ Set up for you:
 
 - **Git identity**: saved to `~/.gitconfig.local`, which `~/.gitconfig` includes. It comes from `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL`, or you're asked once.
 - **VS Code**: `claudeCode.claudeProcessWrapper` points at [`bin/claude`](bin/claude). The terminal font is set to FiraCode Nerd Font Mono unless you've already chosen one. The previous file is kept as `settings.json.bak`.
-- **iTerm2**: FiraCode Nerd Font Mono via a dynamic profile, made the default.
+- **iTerm2**: FiraCode Nerd Font Mono 16pt in your default profile, if it still uses a stock font (Monaco or Menlo). iTerm2 must be closed for this; if it's open, the report says so under **To do**.
 - **Terminal**: FiraCode Nerd Font Mono 14pt in your default profile, if it still uses Apple's stock font (SF Mono or Menlo). Run from iTerm2, macOS asks once to let iTerm2 control Terminal.
 - **DDEV**: `mkcert`'s local certificate authority is trusted, so browsers accept DDEV's HTTPS sites. For Firefox, open it once and run `dotfiles` again.
 - **OrbStack**: on Macs with 32 GB of memory or more, the default 8 GB memory limit is raised to 16 GB. A limit you've set yourself is kept.
