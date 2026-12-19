@@ -244,6 +244,7 @@ run_brew_cask() {
     [visual-studio-code]='Visual Studio Code'
     [vlc]='VLC'
     [whatsapp]='WhatsApp'
+    [xnviewmp]='XnViewMP'
     [zight]='Zight' # CloudApp was renamed Zight
   )
 
