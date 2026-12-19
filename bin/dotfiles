@@ -187,6 +187,7 @@ configure_git_identity
 configure_vscode
 configure_iterm2_font
 configure_terminal_font
+configure_touch_id_sudo
 configure_mkcert
 configure_ddev_dns
 link_orbstack_tools
