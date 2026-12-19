@@ -78,6 +78,34 @@ configure_mkcert() {
   report_status $? "mkcert: local HTTPS certificates trusted"
 }
 
+# DDEV needs the docker command and its Buildx plugin. Both come with OrbStack,
+# which doesn't always link them into place. Only missing links are added.
+link_orbstack_tools() {
+  local tools="/Applications/OrbStack.app/Contents/MacOS/xbin"
+  local label="OrbStack: docker command and plugins linked"
+  local link made="" failed=""
+  [[ -d "$tools" ]] || return 0
+
+  for link in "$HOME/.orbstack/bin/docker" \
+              "$HOME/.docker/cli-plugins/docker-buildx" \
+              "$HOME/.docker/cli-plugins/docker-compose"; do
+    [[ -e "$link" ]] && continue
+    if mkdir -p "${link:h}" && ln -sf "$tools/${link:t}" "$link"; then
+      made=1
+    else
+      failed=1
+    fi
+  done
+
+  if [[ -n "$failed" ]]; then
+    report_failed "$label"
+  elif [[ -n "$made" ]]; then
+    report_installed "$label (open a new terminal window to use them)"
+  else
+    report_present "$label"
+  fi
+}
+
 # OrbStack never uses more than 8 GB unless told to. On Macs with 32 GB or more,
 # raise that to 16 GB; any other value is your own choice and is kept.
 configure_orbstack() {
