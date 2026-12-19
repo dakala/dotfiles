@@ -228,6 +228,7 @@ run_brew_cask() {
     [beyond-compare]='Beyond Compare'
     [bitwarden]='Bitwarden'
     [caffeine]='Caffeine'
+    [chatgpt]='ChatGPT'
     [dash]='Dash'
     [drawio]='draw.io'
     [firefox]='Firefox'
