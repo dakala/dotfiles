@@ -130,11 +130,12 @@ run_brew() {
     'coreutils' # GNU core utilities (those that come with macOS are outdated)
     'ddev/ddev/ddev' # local PHP/Drupal environments; needs OrbStack (cask below)
     'fnm' # Node version manager (replaces nvm)
-    'gh'
+    'gh' # GitHub CLI
     'ghostscript'
     'git'
     'git-delta'
     'git-lfs'
+    'glab' # GitLab CLI
     'gnupg'
     'go'
     'gradle'

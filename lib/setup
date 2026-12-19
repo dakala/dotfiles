@@ -85,10 +85,6 @@ check_manual_steps() {
     report_todo "Full Disk Access: enable it for your terminal (System Settings → Privacy & Security → Full Disk Access), then run \`macosdefaults\` again to apply the Safari settings"
   fi
 
-  if type gh &> /dev/null && ! gh auth status &> /dev/null; then
-    report_todo "GitHub: \`gh auth login --git-protocol ssh --web\` (also creates and uploads an SSH key)"
-  fi
-
   if type claude &> /dev/null && ! jq -e '.oauthAccount' "$HOME/.claude.json" &> /dev/null; then
     report_todo "Claude Code: run \`claude\` and log in"
   fi
