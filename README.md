@@ -15,6 +15,7 @@ below can be opted-out of.
 - Loads a [selection of omz plugins](dotfiles/zshrc), [zsh-syntax-highlighting](https://github.com/zsh-users/zsh-syntax-highlighting) and [custom functions](functions).
 - Uses the [Starship](https://starship.rs/) prompt ([config](.config/starship.toml)) with FiraCode Nerd Font, set as the font of the default profile in iTerm2 and Terminal.
 - Installs AWS tools: the AWS CLI with the Session Manager plugin, CDK, SAM CLI, aws-vault and Granted (`assume <profile>`), plus the Oh My Zsh `aws` plugin.
+- Installs mobile app tools: Java 17, CocoaPods, pnpm and the Expo CLI (`eas`), plus Android Studio and the Android SDK tools with the applications. See [Mobile apps](#mobile-apps).
 - Installs custom "dotfiles":
   - [`.curlrc`](dotfiles/curlrc)
   - [`.gemrc`](dotfiles/gemrc)
@@ -164,6 +165,30 @@ Pass them for one run (`EXTRA_BREW_CASKS="spotify" dotfiles`) or export them in 
 Database and web servers (MariaDB, MongoDB, Apache) are deliberately not on the standard list: they run in containers, through DDEV. To connect from the Mac, use TablePlus or Studio 3T, or `ddev mysql` inside a project. If you need a command-line client for a remote database, add it here, e.g. `EXTRA_BREW_FORMULAE="mongosh mariadb"`.
 
 Global npm packages are not installed by default. To opt in, uncomment `install_npm_packages` in [`bin/dotfiles`](bin/dotfiles) and edit the list in [`lib/node`](lib/node).
+
+### Mobile apps
+
+These steps need your password, a licence or a login, so do them once by hand:
+
+```sh
+# iPhone: install Xcode from the App Store first
+sudo xcode-select -s /Applications/Xcode.app
+sudo xcodebuild -license
+sudo xcodebuild -runFirstLaunch
+xcodebuild -downloadPlatform iOS   # simulator, about 9 GB
+
+# Android: SDK and emulator image (asks you to accept Google's licences)
+sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "emulator" \
+  "cmdline-tools;latest" "platforms;android-36" "build-tools;36.0.0" \
+  "system-images;android-36;google_apis;arm64-v8a"
+"$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n pixel_api36 -d pixel_7 \
+  -k "system-images;android-36;google_apis;arm64-v8a"
+
+# Expo
+eas login
+```
+
+Then, in a new terminal window, `emulator -avd pixel_api36` starts the Android emulator.
 
 ## Custom macOS defaults
 

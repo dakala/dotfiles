@@ -191,6 +191,7 @@ configure_touch_id_sudo
 configure_mkcert
 configure_ddev_dns
 link_orbstack_tools
+link_jdk_17
 configure_orbstack
 
 # SSH key and Git host logins. Last of the setup steps, because it needs you.
