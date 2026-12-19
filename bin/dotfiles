@@ -173,6 +173,8 @@ configure_git_identity
 configure_vscode
 configure_starship
 configure_terminal_font
+configure_mkcert
+configure_orbstack
 
 # SSH key and Git host logins. Last of the setup steps, because it needs you.
 configure_git_hosts

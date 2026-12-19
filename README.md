@@ -92,6 +92,8 @@ Set up for you:
 - **VS Code**: `claudeCode.claudeProcessWrapper` points at [`bin/claude`](bin/claude). The terminal font is set to FiraCode Nerd Font Mono unless you've already chosen one. The previous file is kept as `settings.json.bak`.
 - **iTerm2**: FiraCode Nerd Font Mono via a dynamic profile, made the default.
 - **Terminal**: FiraCode Nerd Font Mono 14pt in your default profile, if it still uses Apple's stock font (SF Mono or Menlo). Run from iTerm2, macOS asks once to let iTerm2 control Terminal.
+- **DDEV**: `mkcert`'s local certificate authority is trusted, so browsers accept DDEV's HTTPS sites. For Firefox, open it once and run `dotfiles` again.
+- **OrbStack**: on Macs with 32 GB of memory or more, the default 8 GB memory limit is raised to 16 GB. A limit you've set yourself is kept.
 - **Alfred**: ⌘Space is freed from Spotlight.
 - **Full Disk Access**: the right System Settings pane is opened for you, so it's one toggle.
 
