@@ -111,7 +111,6 @@ run_brew() {
   # Third-party taps
   brew_tap bramstein/webfonttools
   brew_tap ddev/ddev
-  brew_tap mongodb/brew
   brew_tap teamookla/speedtest
 
   # update or install desired formulae
@@ -141,13 +140,10 @@ run_brew() {
     'gradle'
     'grep'
     'htop'
-    'httpd'
     'jq'
     'libiconv'
     'lynx'
-    'mariadb'
     'mkcert'
-    'mongodb/brew/mongodb-community'
     'nss'
     'openssl@3'
     'php'
