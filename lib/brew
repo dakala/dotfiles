@@ -222,6 +222,7 @@ run_brew_cask() {
 
   # mapping of [<cask-name>]='<Applications-directory-name>'
   declare -A desired_apps=(
+    [adobe-acrobat-reader]='Adobe Acrobat Reader'
     [alfred]='Alfred 6'
     [android-commandlinetools]='Android SDK command-line tools' # replaces android-sdk
     [android-platform-tools]='Android platform tools'
