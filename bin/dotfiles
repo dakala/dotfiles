@@ -186,6 +186,7 @@ e_header "Configuring git, VS Code, iTerm2 and Terminal..."
 configure_git_identity
 configure_vscode
 configure_iterm2_font
+configure_iterm2_light_colors
 configure_terminal_font
 configure_touch_id_sudo
 configure_mkcert

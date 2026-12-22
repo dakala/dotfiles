@@ -34,22 +34,11 @@ configure_iterm2_font() {
     return
   fi
 
-  # The default profile, or "Default" if that isn't an ordinary profile
-  local default_guid guid name font
-  local index=0 target="" fallback=""
-  default_guid="$(_plist "$plist" "Print ':Default Bookmark Guid'")"
-  while guid="$(_plist "$plist" "Print ':New Bookmarks:$index:Guid'")"; do
-    name="$(_plist "$plist" "Print ':New Bookmarks:$index:Name'")"
-    if [[ "$guid" != "dotfiles-firacode-nerd-font" ]]; then
-      [[ "$guid" == "$default_guid" ]] && target=$index
-      [[ -z "$fallback" || "$name" == "Default" ]] && fallback=$index
-    fi
-    (( index++ ))
-  done
-  target="${target:-$fallback}"
+  local guid font target
+  target="$(_iterm2_default_profile "$plist")"
 
   if [[ -n "$target" ]]; then
-    font="$(_plist "$plist" "Print ':New Bookmarks:$target:Normal Font'")"
+    font="$(_plist "$plist" "Print ':New Bookmarks:${target}:Normal Font'")"
     case "$font" in
       FiraCode*)        report_present "$label"; rm -rf "$tmp_dir"; return ;;
       ""|Monaco*|Menlo*) ;;
@@ -77,12 +66,140 @@ configure_iterm2_font() {
       { report_failed "$label"; rm -rf "$tmp_dir"; return; }
   fi
 
-  guid="$(_plist "$plist" "Print ':New Bookmarks:$target:Guid'")"
-  _plist_set "$plist" ":New Bookmarks:$target:Normal Font" "$ITERM2_FONT" && \
+  guid="$(_plist "$plist" "Print ':New Bookmarks:${target}:Guid'")"
+  _plist_set "$plist" ":New Bookmarks:${target}:Normal Font" "$ITERM2_FONT" && \
     _plist_set "$plist" ":Default Bookmark Guid" "$guid" && \
     defaults import "$domain" "$plist"
   report_status $? "$label ${ITERM2_FONT##* }pt (default profile)"
   rm -rf "$tmp_dir"
+}
+
+ITERM2_LIGHT_PRESET="Tango Light"
+
+# Give iTerm2's default profile a palette made for light backgrounds in light
+# mode. iTerm2's stock colours are made for dark ones: Starship's bold cyan path
+# comes out almost white on white. Bold text also stops using the bright colours
+# in light mode. Dark mode keeps its colours. Only done while
+# light mode uses the same ANSI colours as dark mode, so a light palette you
+# chose yourself is kept.
+configure_iterm2_light_colors() {
+  local label="iTerm2 light mode colours: $ITERM2_LIGHT_PRESET"
+  local app="/Applications/iTerm.app"
+  local domain="com.googlecode.iterm2"
+  local presets="$app/Contents/Resources/ColorPresets.plist"
+
+  if [[ ! -d "$app" ]]; then
+    report_skipped "iTerm2 light mode colours: iTerm2 isn't installed"
+    return
+  fi
+  if ! plutil -extract "$ITERM2_LIGHT_PRESET" xml1 -o /dev/null "$presets" &> /dev/null; then
+    report_skipped "iTerm2 light mode colours: this iTerm2 has no $ITERM2_LIGHT_PRESET preset"
+    return
+  fi
+
+  local tmp_dir
+  tmp_dir="$(mktemp -d)" || { report_failed "$label"; return; }
+  local plist="$tmp_dir/iterm2.plist"
+  if ! defaults export "$domain" "$plist" &> /dev/null; then
+    report_skipped "iTerm2 light mode colours: open iTerm2 once, then rerun dotfiles"
+    rm -rf "$tmp_dir"
+    return
+  fi
+
+  local target
+  target="$(_iterm2_default_profile "$plist")"
+  if [[ -z "$target" ]]; then
+    report_skipped "iTerm2 light mode colours: open iTerm2 once, then rerun dotfiles"
+    rm -rf "$tmp_dir"
+    return
+  fi
+
+  local profile=":New Bookmarks:$target"
+  local separate n light same=1 preset=1
+  separate="$(_plist "$plist" "Print '${profile}:Use Separate Colors for Light and Dark Mode'")"
+  for n in {0..15}; do
+    light="$(_iterm2_rgb "$plist" "${profile}:Ansi $n Color (Light)")"
+    [[ "$light" == "$(_iterm2_rgb "$presets" ":${ITERM2_LIGHT_PRESET}:Ansi $n Color")" ]] || preset=0
+    [[ "$light" == "$(_iterm2_rgb "$plist" "${profile}:Ansi $n Color (Dark)")" ]] || same=0
+  done
+
+  if [[ "$separate" == "true" && $preset == 1 ]]; then
+    report_present "$label"; rm -rf "$tmp_dir"; return
+  fi
+  if [[ "$separate" == "true" && $same == 0 ]]; then
+    report_present "iTerm2 light mode colours: kept your choice"; rm -rf "$tmp_dir"; return
+  fi
+
+  # iTerm2 writes its own copy of the settings back, so it can't be open
+  if pgrep -x iTerm2 &> /dev/null; then
+    report_todo "iTerm2 light mode colours: quit iTerm2, then run \`dotfiles --no-sync --no-packages\` from Terminal"
+    rm -rf "$tmp_dir"
+    return
+  fi
+
+  local key kp="New Bookmarks.$target" ok=0
+  # Colours set before light and dark were separate become both modes' colours,
+  # so dark mode looks as it did
+  if [[ "$separate" != "true" ]]; then
+    for key in ${(f)"$(plutil -extract "$kp" xml1 -o - "$plist" | \
+        sed -n 's|^	<key>\(.* Color\)</key>$|\1|p')"}; do
+      _plist "$plist" "Print '${profile}:$key (Dark)'" &> /dev/null || \
+        _iterm2_copy "$plist" "$kp.$key" "$plist" "$kp.$key (Dark)" || ok=1
+      _plist "$plist" "Print '${profile}:$key (Light)'" &> /dev/null || \
+        _iterm2_copy "$plist" "$kp.$key" "$plist" "$kp.$key (Light)" || ok=1
+    done
+  fi
+  for key in ${(f)"$(plutil -extract "$ITERM2_LIGHT_PRESET" xml1 -o - "$presets" | \
+      sed -n 's|^	<key>\(.* Color\)</key>$|\1|p')"}; do
+    _iterm2_copy "$presets" "$ITERM2_LIGHT_PRESET.$key" "$plist" "$kp.$key (Light)" || ok=1
+  done
+  # Bold text in bright colours: kept in dark mode, off in light mode, where the
+  # bright colours are too pale (bold cyan, the path, would be bright cyan)
+  _plist "$plist" "Print '${profile}:Use Bright Bold (Dark)'" &> /dev/null || \
+    plutil -replace "$kp.Use Bright Bold (Dark)" -bool \
+      "$([[ "$(_plist "$plist" "Print '${profile}:Use Bright Bold'")" == "false" ]] && echo NO || echo YES)" \
+      "$plist" || ok=1
+  plutil -replace "$kp.Use Bright Bold (Light)" -bool NO "$plist" || ok=1
+  (( ok == 0 )) && \
+    plutil -replace "$kp.Use Separate Colors for Light and Dark Mode" -bool YES "$plist" && \
+    defaults import "$domain" "$plist"
+  report_status $? "$label (default profile)"
+  rm -rf "$tmp_dir"
+}
+
+# Index of iTerm2's default profile, or of "Default" if that isn't an ordinary
+# profile. Prints nothing if there are no profiles.
+# $1 - plist file
+_iterm2_default_profile() {
+  local default_guid guid name index=0 target="" fallback=""
+  default_guid="$(_plist "$1" "Print ':Default Bookmark Guid'")"
+  while guid="$(_plist "$1" "Print ':New Bookmarks:${index}:Guid'")"; do
+    name="$(_plist "$1" "Print ':New Bookmarks:${index}:Name'")"
+    if [[ "$guid" != "dotfiles-firacode-nerd-font" ]]; then
+      [[ "$guid" == "$default_guid" ]] && target=$index
+      [[ -z "$fallback" || "$name" == "Default" ]] && fallback=$index
+    fi
+    (( index++ ))
+  done
+  print -r -- "${target:-$fallback}"
+}
+
+# A colour as rounded RGB, to compare colours stored with different precision
+# $1 - plist file, $2 - PlistBuddy key path of the colour
+_iterm2_rgb() {
+  local c out=""
+  for c in Red Green Blue; do
+    out+="$(printf '%.3f ' "$(_plist "$1" "Print '$2:$c Component'")" 2> /dev/null)"
+  done
+  print -r -- "$out"
+}
+
+# Copy a value between plists. Key paths are plutil's, separated by dots.
+# $1 - source plist, $2 - source key path, $3 - target plist, $4 - target key path
+_iterm2_copy() {
+  local value
+  value="$(plutil -extract "$2" json -o - "$1")" && \
+    plutil -replace "$4" -json "$value" "$3"
 }
 
 # $1 - plist file, $2 - PlistBuddy command
