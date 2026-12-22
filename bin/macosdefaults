@@ -47,6 +47,8 @@ fi
 # (Apple Silicon uses StartupMute; SystemAudioVolume only worked on Intel)
 sudo nvram StartupMute=%01
 
+# Lower system Alert volume
+osascript -e "set volume alert volume 30"
 
 
 # Set highlight color to green
