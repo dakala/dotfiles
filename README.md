@@ -93,8 +93,8 @@ The installer may overwrite existing dotfiles in `$HOME`.
 Set up for you:
 
 - **Git identity**: saved to `~/.gitconfig.local`, which `~/.gitconfig` includes. It comes from `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL`, or you're asked once.
-- **VS Code**: `claudeCode.claudeProcessWrapper` points at [`bin/claude`](bin/claude). The terminal font is set to FiraCode Nerd Font Mono unless you've already chosen one. The previous file is kept as `settings.json.bak`.
-- **iTerm2**: FiraCode Nerd Font Mono 16pt in your default profile, if it still uses a stock font (Monaco or Menlo). iTerm2 must be closed for this; if it's open, the report says so under **To do**.
+- **VS Code**: `claudeCode.claudeProcessWrapper` points at [`bin/claude`](bin/claude). The terminal font is set to FiraCode Nerd Font Mono and `window.zoomLevel` to 1 (one step bigger), unless you've already chosen them: VS Code's zoom shortcuts change only the current window, so new windows open at this level. A `claudeCode.initialPermissionMode` of `acceptEdits` is removed so Claude starts in auto mode. The previous file is kept as `settings.json.bak`.
+- **iTerm2**: FiraCode Nerd Font Mono 16pt in your default profile, if it still uses a stock font (Monaco or Menlo). In light mode, the Tango Light colours with bold text in normal colours, not bright ones, because the stock ones are made for dark backgrounds and the prompt's path is hard to read on white; dark mode keeps its colours. That's skipped if you've already given light mode colours of its own. iTerm2 must be closed for these; if it's open, the report says so under **To do**.
 - **Terminal**: FiraCode Nerd Font Mono 14pt in your default profile, if it still uses Apple's stock font (SF Mono or Menlo). Run from iTerm2, macOS asks once to let iTerm2 control Terminal.
 - **Touch ID for `sudo`**: use your fingerprint instead of your password in the terminal. If iTerm2 still asks for the password, turn off **Settings → Advanced → Allow sessions to survive logging out and back in** and restart it.
 - **DDEV**: `mkcert`'s local certificate authority is trusted, so browsers accept DDEV's HTTPS sites. For Firefox, open it once and run `dotfiles` again. If your router blocks `*.ddev.site` addresses, they're looked up at Cloudflare's DNS (1.1.1.1) instead, so DDEV doesn't need your password for each new site.
@@ -213,7 +213,7 @@ Shared Claude Code config lives in [`claude/`](claude) and is layered with untra
 
 | File | Tracked | How it's used |
 | :- | :- | :- |
-| [`claude/settings.json`](claude/settings.json) | Yes | Base user settings (notification hooks) |
+| [`claude/settings.json`](claude/settings.json) | Yes | Base user settings (notification hooks, auto mode: Claude goes ahead without asking and stops only for risky or destructive actions) |
 | `~/.claude/settings.local.json` | No | Machine-specific overrides |
 | `~/.claude/settings.json` | No | **Generated** from the two above on every `claude` launch. Don't edit it directly |
 | [`claude/CLAUDE.md`](claude/CLAUDE.md) | Yes | Global instructions, symlinked to `~/.claude/CLAUDE.md` |
