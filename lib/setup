@@ -54,13 +54,18 @@ configure_vscode() {
   if "$jq_bin" --arg wrapper "$DOTFILES/bin/claude" '
       .["claudeCode.claudeProcessWrapper"] = $wrapper
       | .["terminal.integrated.fontFamily"] //= "FiraCode Nerd Font Mono"
+      # Zoom shortcuts only change the current window; new windows open at this level
+      | .["window.zoomLevel"] //= 1
+      # A pinned acceptEdits overrides Claude'\''s auto mode from claude/settings.json
+      | if .["claudeCode.initialPermissionMode"] == "acceptEdits"
+        then del(.["claudeCode.initialPermissionMode"]) else . end
     ' "$file" > "$tmp" 2>/dev/null; then
     if cmp -s "$tmp" "$file"; then
       rm -f "$tmp"
-      report_present "VS Code settings (Claude wrapper, terminal font)"
+      report_present "VS Code settings (Claude wrapper, terminal font, zoom)"
     else
       cp "$file" "$file.bak" && mv "$tmp" "$file"
-      report_status $? "VS Code settings (Claude wrapper, terminal font)"
+      report_status $? "VS Code settings (Claude wrapper, terminal font, zoom)"
     fi
   else
     # settings.json has comments/trailing commas, which jq can't parse
